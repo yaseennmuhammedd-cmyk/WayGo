@@ -1,0 +1,139 @@
+import { useState } from "react";
+import { Link } from "react-router-dom";
+
+export default function Navbar() {
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const navLinks = [
+    { name: "Home", href: "#top" },
+    { name: "Trips", href: "#group-trips-carousel", badge: "New" },
+    { name: "Destinations", href: "#destinations-carousel" },
+    { name: "About", href: "#about" },
+    { name: "Contact Us", href: "#contact" },
+    { name: "FAQ's", href: "#faq" },
+  ];
+
+  return (
+    <header className="sticky top-0 z-50 pt-4 pb-2">
+      <div className="mx-auto max-w-[1200px] px-">
+        <div className="flex h-16 items-center justify-between rounded-full border border-white/15 bg-[#030712]/95 px-5 shadow-2xl backdrop-blur-xl md:px-7">
+
+          {/* LOGO */}
+          <Link to="/" className="flex shrink-0 items-center gap-2">
+            <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+              <rect width="36" height="36" rx="10" fill="#030712" />
+              <rect
+                x="0.75"
+                y="0.75"
+                width="34.5"
+                height="34.5"
+                rx="9.25"
+                stroke="#38BDF8"
+                strokeWidth="1.5"
+              />
+              <path
+                d="M8.5 14L13 24L18 15L23 24L27.5 12"
+                stroke="white"
+                strokeWidth="2.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <circle cx="8.5" cy="14" r="1.8" fill="#38BDF8" />
+              <circle cx="27.5" cy="12" r="3" fill="#38BDF8" />
+            </svg>
+
+            <span className="text-2xl font-bold tracking-tight text-white">
+              way<span className="text-sky-400">go</span>
+            </span>
+          </Link>
+
+          {/* DESKTOP NAVIGATION */}
+          <nav className="hidden items-center gap-7 lg:flex">
+            {navLinks.map((link) => (
+              <a
+                key={link.name}
+                href={link.href}
+                className={`relative whitespace-nowrap text-sm font-semibold transition-colors ${
+                  link.name === "Home"
+                    ? "text-sky-400"
+                    : "text-white/85 hover:text-sky-400"
+                }`}
+              >
+                {link.badge && (
+                  <span className="absolute -top-4 left-1/2 -translate-x-1/2 rounded-full bg-sky-400 px-2 py-0.5 text-[9px] font-bold uppercase text-slate-950">
+                    {link.badge}
+                  </span>
+                )}
+
+                {link.name}
+              </a>
+            ))}
+          </nav>
+
+          {/* LOGIN AND SIGN UP */}
+          <div className="hidden shrink-0 items-center gap-3 sm:flex">
+            <Link
+              to="/login"
+              className="rounded-full border border-white/30 px-5 py-3 text-sm font-bold text-white transition hover:border-sky-400 hover:text-sky-400"
+            >
+              Login
+            </Link>
+
+            <Link
+              to="/register"
+              className="rounded-full bg-sky-400 px-5 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-sky-400/20 transition-all hover:-translate-y-0.5 hover:bg-sky-300"
+            >
+              Sign Up →
+            </Link>
+          </div>
+
+          {/* MOBILE MENU BUTTON */}
+          <button
+            onClick={() => setMenuOpen(!menuOpen)}
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 text-white hover:bg-white/10 lg:hidden"
+            aria-label="Toggle navigation"
+            aria-expanded={menuOpen}
+          >
+            <span className="text-xl">
+              {menuOpen ? "✕" : "☰"}
+            </span>
+          </button>
+        </div>
+
+        {/* MOBILE NAVIGATION */}
+        {menuOpen && (
+          <div className="mt-3 rounded-2xl border border-white/15 bg-[#030712] p-5 shadow-2xl lg:hidden">
+            <nav className="flex flex-col gap-1">
+              {navLinks.map((link) => (
+                <a
+                  key={link.name}
+                  href={link.href}
+                  onClick={() => setMenuOpen(false)}
+                  className="rounded-lg px-4 py-3 font-medium text-white/90 transition hover:bg-white/10 hover:text-sky-400"
+                >
+                  {link.name}
+                </a>
+              ))}
+
+              <Link
+                to="/login"
+                onClick={() => setMenuOpen(false)}
+                className="mt-3 rounded-full border border-white/30 py-3 text-center font-bold text-white transition hover:border-sky-400 hover:text-sky-400"
+              >
+                Login
+              </Link>
+
+              <Link
+                to="/register"
+                onClick={() => setMenuOpen(false)}
+                className="rounded-full bg-sky-400 py-3 text-center font-bold text-slate-950 transition hover:bg-sky-300"
+              >
+                Create Account →
+              </Link>
+            </nav>
+          </div>
+        )}
+      </div>
+    </header>
+  );
+}

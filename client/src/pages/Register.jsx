@@ -1,0 +1,372 @@
+
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import {
+  User,
+  Mail,
+  LockKeyhole,
+  Eye,
+  EyeOff,
+  ArrowRight,
+  CalendarDays,
+  MapPin,
+  Users,
+  Plane,
+  Sparkles,
+  Compass,
+} from "lucide-react";
+
+import heroImage from "../assets/beautiful-girl-sitting-sunrise-viewpoint-ja-bo-village-mae-hong-son-province-thailand.jpg";
+
+export default function Register() {
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [error, setError] = useState("");
+
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    dob: "",
+    gender: "",
+    address: "",
+    password: "",
+    confirmPassword: "",
+  });
+
+  const handleChange = (e) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    setError("");
+
+    if (formData.name.trim().length < 3)
+      return setError("Name must contain at least 3 characters.");
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email))
+      return setError("Please enter a valid email address.");
+
+    if (!formData.dob || new Date(formData.dob) >= new Date())
+      return setError("Please enter a valid date of birth.");
+
+    if (!formData.gender)
+      return setError("Please select your gender.");
+
+    if (formData.password.length < 8)
+      return setError("Password must contain at least 8 characters.");
+
+    if (!/[A-Z]/.test(formData.password) || !/[0-9]/.test(formData.password))
+      return setError("Password must include an uppercase letter and a number.");
+
+    if (formData.password !== formData.confirmPassword)
+      return setError("Passwords do not match.");
+
+    const registrationData = {
+      name: formData.name.trim(),
+      email: formData.email.trim(),
+      dob: formData.dob,
+      gender: formData.gender,
+      address: formData.address.trim() || null,
+      password: formData.password,
+    };
+
+    console.log("Registration Data:", registrationData);
+    alert("Registration successful!");
+  };
+
+ 
+const inputClass =
+  "w-full border-b border-white/30 bg-transparent px-4 py-3 pl-11 text-sm text-white outline-none transition placeholder:text-white/50 hover:border-white/60 focus:border-sky-300 focus:ring-0";
+
+const iconClass =
+  "absolute left-4 top-1/2 -translate-y-1/2 text-white/65";
+
+
+  return (
+    <div className="relative min-h-screen overflow-hidden bg-slate-950">
+
+      {/* Background */}
+      <img
+        src={heroImage}
+        alt="Travel destination"
+        className="fixed inset-0 h-full w-full object-cover"
+      />
+
+      <div className="fixed inset-0 bg-gradient-to-r from-slate-950/90 via-slate-950/65 to-slate-950/35" />
+
+      {/* Header */}
+      <header className="relative z-20 mx-auto flex max-w-[1400px] items-center justify-between px-6 py-6 lg:px-12">
+        <Link to="/" className="flex items-center gap-2">
+          <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+            <rect width="36" height="36" rx="10" fill="#030712" />
+            <rect x="0.75" y="0.75" width="34.5" height="34.5" rx="9.25" stroke="#38BDF8" strokeWidth="1.5" />
+            <path d="M8.5 14L13 24L18 15L23 24L27.5 12" stroke="white" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+            <circle cx="8.5" cy="14" r="1.8" fill="#38BDF8" />
+            <circle cx="27.5" cy="12" r="3" fill="#38BDF8" />
+          </svg>
+          <span className="text-2xl font-bold text-white">
+            way<span className="text-sky-400">go</span>
+          </span>
+        </Link>
+
+        <Link
+          to="/"
+          className="rounded-full border border-white/30 px-5 py-2.5 text-sm font-medium text-white transition hover:border-sky-300 hover:text-sky-300"
+        >
+          Back to Home
+        </Link>
+      </header>
+
+      {/* Main */}
+      <main className="relative z-10 mx-auto grid max-w-[1400px] items-center gap-12 px-6 pb-12 pt-5 lg:min-h-[calc(100vh-90px)] lg:grid-cols-[1fr_520px] lg:px-12">
+
+        {/* Left Content */}
+        <section className="hidden max-w-xl text-white lg:block">
+          <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-sky-300/30 bg-sky-300/10 px-4 py-2 text-sm font-medium text-sky-200 backdrop-blur-md">
+            <Compass size={17} />
+            THE WORLD IS WAITING
+          </div>
+
+          <h1 className="text-6xl font-bold leading-[1.12] xl:text-7xl">
+            Don't just
+            <br />
+            dream about
+            <br />
+            <span className="text-sky-300">the journey.</span>
+            <br />
+            Live it.
+          </h1>
+
+          <p className="mt-7 max-w-md text-lg leading-8 text-white/75">
+            Find your travel people, explore beautiful destinations and
+            plan experiences that stay with you forever.
+          </p>
+
+          <div className="mt-10 flex items-center gap-4">
+            <div className="flex h-12 w-12 items-center justify-center rounded-full border border-white/25 bg-white/10 backdrop-blur-md">
+              <Plane size={22} className="text-sky-300" />
+            </div>
+            <div>
+              <p className="font-semibold text-white">Travel together</p>
+              <p className="text-sm text-white/55">
+                Discover. Connect. Explore.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* Right Registration Form */}
+        <section className="mx-auto w-full max-w-[520px]">
+          <div className="rounded-3xl border border-white/20 bg-slate-950/55 p-6 shadow-2xl shadow-black/30 backdrop-blur-2xl sm:p-9">
+
+            <div className="mb-7">
+              <div className="mb-3 flex items-center gap-2 text-xs font-bold tracking-[0.2em] text-sky-300">
+                <Sparkles size={15} />
+                JOIN WAYGO
+              </div>
+
+              <h2 className="text-3xl font-bold text-white">
+                Create account
+              </h2>
+
+              <p className="mt-2 text-sm text-white/55">
+                Start your next adventure with us.
+              </p>
+            </div>
+
+            <form onSubmit={handleSubmit} className="space-y-4">
+
+              {/* Name */}
+              <div>
+                <label className="mb-1.5 block text-sm font-medium text-white/80">
+                  Full Name
+                </label>
+                <div className="relative">
+                  <User className={iconClass} size={18} />
+                  <input
+                    type="text"
+                    name="name"
+                    value={formData.name}
+                    onChange={handleChange}
+                    placeholder="Enter your full name"
+                    className={inputClass}
+                    required
+                  />
+                </div>
+              </div>
+
+              {/* Email */}
+              <div>
+                <label className="mb-1.5 block text-sm font-medium text-white/80">
+                  Email Address
+                </label>
+                <div className="relative">
+                  <Mail className={iconClass} size={18} />
+                  <input
+                    type="email"
+                    name="email"
+                    value={formData.email}
+                    onChange={handleChange}
+                    placeholder="you@example.com"
+                    className={inputClass}
+                    required
+                  />
+                </div>
+              </div>
+
+              {/* DOB + Gender */}
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="mb-1.5 block text-sm font-medium text-white/80">
+                    Date of Birth
+                  </label>
+                  <div className="relative">
+                    <CalendarDays className={iconClass} size={18} />
+                    <input
+                      type="date"
+                      name="dob"
+                      value={formData.dob}
+                      onChange={handleChange}
+                      max={new Date().toISOString().split("T")[0]}
+                      className={`${inputClass} [color-scheme:dark]`}
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="mb-1.5 block text-sm font-medium text-white/80">
+                    Gender
+                  </label>
+                  <div className="relative">
+                    <Users className={iconClass} size={18} />
+                    <select
+                      name="gender"
+                      value={formData.gender}
+                      onChange={handleChange}
+                      className={`${inputClass} appearance-none`}
+                      required
+                    >
+                      <option value="" className="bg-slate-900">Select</option>
+                      <option value="Male" className="bg-slate-900">Male</option>
+                      <option value="Female" className="bg-slate-900">Female</option>
+                      <option value="Other" className="bg-slate-900">Other</option>
+                      <option value="Prefer not to say" className="bg-slate-900">Prefer not to say</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              {/* Address */}
+              <div>
+                <label className="mb-1.5 block text-sm font-medium text-white/80">
+                  Address <span className="text-white/40">(Optional)</span>
+                </label>
+                <div className="relative">
+                  <MapPin className={iconClass} size={18} />
+                  <input
+                    type="text"
+                    name="address"
+                    value={formData.address}
+                    onChange={handleChange}
+                    placeholder="Your address"
+                    className={inputClass}
+                  />
+                </div>
+              </div>
+
+              {/* Password */}
+              <div>
+                <label className="mb-1.5 block text-sm font-medium text-white/80">
+                  Password
+                </label>
+                <div className="relative">
+                  <LockKeyhole className={iconClass} size={18} />
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    name="password"
+                    value={formData.password}
+                    onChange={handleChange}
+                    placeholder="Create a password"
+                    className={`${inputClass} pr-12`}
+                    required
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-white/50 hover:text-sky-300"
+                  >
+                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                  </button>
+                </div>
+              </div>
+
+              {/* Confirm Password */}
+              <div>
+                <label className="mb-1.5 block text-sm font-medium text-white/80">
+                  Confirm Password
+                </label>
+                <div className="relative">
+                  <LockKeyhole className={iconClass} size={18} />
+                  <input
+                    type={showConfirmPassword ? "text" : "password"}
+                    name="confirmPassword"
+                    value={formData.confirmPassword}
+                    onChange={handleChange}
+                    placeholder="Confirm your password"
+                    className={`${inputClass} pr-12`}
+                    required
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-white/50 hover:text-sky-300"
+                  >
+                    {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                  </button>
+                </div>
+              </div>
+
+              {/* Terms */}
+              <label className="flex items-start gap-2 text-xs leading-5 text-white/55">
+                <input type="checkbox" required className="mt-1 accent-sky-400" />
+                <span>
+                  I agree to the{" "}
+                  <Link to="/terms" className="font-semibold text-sky-300 hover:underline">
+                    Terms & Conditions
+                  </Link>{" "}
+                  and{" "}
+                  <Link to="/privacy" className="font-semibold text-sky-300 hover:underline">
+                    Privacy Policy
+                  </Link>.
+                </span>
+              </label>
+
+              {error && (
+                <p className="rounded-lg border border-red-400/20 bg-red-500/10 px-3 py-2 text-sm text-red-300">
+                  {error}
+                </p>
+              )}
+
+              <button
+                type="submit"
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#38BDF8] py-3.5 font-bold text-slate-950 shadow-lg shadow-sky-400/20 transition hover:-translate-y-0.5 hover:bg-sky-300"
+              >
+                Create Account
+                <ArrowRight size={18} />
+              </button>
+            </form>
+
+            <p className="mt-6 text-center text-sm text-white/55">
+              Already have an account?{" "}
+              <Link to="/login" className="font-bold text-sky-300 hover:text-sky-200">
+                Login
+              </Link>
+            </p>
+          </div>
+        </section>
+      </main>
+    </div>
+  );
+}
