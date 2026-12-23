@@ -1,25 +1,41 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 
 function Footer() {
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  const handleSectionNavigation = (sectionId) => {
+    if (location.pathname !== "/") {
+      navigate("/", {
+        state: { scrollTo: sectionId },
+      });
+    } else {
+      document.getElementById(sectionId)?.scrollIntoView({
+        behavior: "smooth",
+      });
+    }
+  };
+
+  const linkClass = (path) =>
+    `transition-colors duration-200 ${
+      location.pathname === path
+        ? "font-semibold text-[#38BDF8]"
+        : "text-slate-300 hover:text-[#38BDF8]"
+    }`;
+
   return (
     <footer
       id="contact"
       className="bg-[#111827] px-6 pb-8 pt-12 text-white sm:px-10 lg:pt-16"
     >
       <div className="mx-auto max-w-7xl">
-
         <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-[1.8fr_0.8fr_0.8fr_1fr] lg:gap-16">
 
           {/* Brand */}
           <div>
             <Link to="/" className="mb-5 inline-flex items-center gap-3">
-              <svg
-                width="44"
-                height="44"
-                viewBox="0 0 36 36"
-                fill="none"
-              >
+              <svg width="44" height="44" viewBox="0 0 36 36" fill="none">
                 <rect width="36" height="36" rx="10" fill="#030712" />
                 <rect
                   x="0.75"
@@ -59,26 +75,37 @@ function Footer() {
               Quick Links
             </h3>
 
-            <ul className="space-y-3 text-sm text-slate-300">
+            <ul className="space-y-3 text-sm">
               <li>
-                <Link to="/" className="text-[#38BDF8] transition hover:text-white">
+                <Link to="/" className={linkClass("/")}>
                   Home
                 </Link>
               </li>
+
               <li>
-                <a href="#destinations-carousel" className="transition hover:text-[#38BDF8]">
-                  Destinations
-                </a>
+                <Link to="/blog" className={linkClass("/blog")}>
+                  Blog
+                </Link>
               </li>
+
               <li>
-                <a href="#group-trips-carousel" className="transition hover:text-[#38BDF8]">
+                <button
+                  onClick={() =>
+                    handleSectionNavigation("group-trips-carousel")
+                  }
+                  className="text-slate-300 transition-colors hover:text-[#38BDF8]"
+                >
                   Group Trips
-                </a>
+                </button>
               </li>
+
               <li>
-                <a href="#faq" className="transition hover:text-[#38BDF8]">
+                <button
+                  onClick={() => handleSectionNavigation("faq")}
+                  className="text-slate-300 transition-colors hover:text-[#38BDF8]"
+                >
                   FAQ's
-                </a>
+                </button>
               </li>
             </ul>
           </div>
@@ -89,24 +116,33 @@ function Footer() {
               Company
             </h3>
 
-            <ul className="space-y-3 text-sm text-slate-300">
+            <ul className="space-y-3 text-sm">
               <li>
-                <a href="#about" className="transition hover:text-[#38BDF8]">
+                <Link to="/about" className={linkClass("/about")}>
                   About
-                </a>
+                </Link>
               </li>
+
               <li>
-                <a href="#contact" className="transition hover:text-[#38BDF8]">
+                <Link to="/contact" className={linkClass("/contact")}>
                   Contact Us
-                </a>
+                </Link>
               </li>
+
               <li>
-                <a href="#" className="transition hover:text-[#38BDF8]">
+                <a
+                  href="#"
+                  className="text-slate-300 transition-colors hover:text-[#38BDF8]"
+                >
                   Privacy Policy
                 </a>
               </li>
+
               <li>
-                <a href="#" className="transition hover:text-[#38BDF8]">
+                <a
+                  href="#"
+                  className="text-slate-300 transition-colors hover:text-[#38BDF8]"
+                >
                   Terms & Conditions
                 </a>
               </li>
@@ -123,13 +159,15 @@ function Footer() {
               Plan Together. Explore More. Spend Smarter.
             </p>
 
-            <a
-              href="#group-trips-carousel"
+            <button
+              onClick={() =>
+                handleSectionNavigation("group-trips-carousel")
+              }
               className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#38BDF8] px-6 py-3 text-sm font-bold text-[#071827] shadow-lg shadow-sky-500/20 transition hover:-translate-y-1 hover:bg-sky-300"
             >
               Create a Trip
               <ArrowRight size={17} />
-            </a>
+            </button>
           </div>
         </div>
 
@@ -138,7 +176,6 @@ function Footer() {
           <p>© 2026 WAYGO. All rights reserved.</p>
           <p>Trip Planning & Expense Sharing</p>
         </div>
-
       </div>
     </footer>
   );

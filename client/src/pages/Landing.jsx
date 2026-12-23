@@ -9,8 +9,6 @@ import Footer from "../components/Footer";
 function Landing() {
   return (
     <>
-      
-
       <main>
         <Navbar />
         <Hero />

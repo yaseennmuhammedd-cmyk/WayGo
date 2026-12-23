@@ -1,27 +1,72 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const navigate = useNavigate();
+  const location = useLocation();
 
   const navLinks = [
-    { name: "Home", href: "#top" },
-    { name: "Trips", href: "#group-trips-carousel", badge: "New" },
-    { name: "Destinations", href: "#destinations-carousel" },
-    { name: "About", href: "#about" },
-    { name: "Contact Us", href: "#contact" },
-    { name: "FAQ's", href: "#faq" },
+    { name: "Home", href: "/", type: "route" },
+    { name: "Trips", href: "/trips", type: "route", badge: "New" },
+    { name: "Blog", href: "/blog", type: "route" },
+    { name: "About", href: "/about", type: "route" },
+    { name: "Contact Us", href: "/contact", type: "route" },
+    { name: "FAQ's", href: "/#faq", type: "section" },
   ];
+
+  const handleNavigation = (link) => {
+    setMenuOpen(false);
+
+    if (link.type === "route") {
+      navigate(link.href);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+
+    const sectionId = link.href.split("#")[1];
+
+    if (location.pathname !== "/") {
+      navigate("/", {
+        state: { scrollTo: sectionId },
+      });
+    } else {
+      document.getElementById(sectionId)?.scrollIntoView({
+        behavior: "smooth",
+      });
+    }
+  };
+
+  const isActive = (link) => {
+    if (link.type !== "route") return false;
+
+    if (link.href === "/") {
+      return location.pathname === "/";
+    }
+
+    return (
+      location.pathname === link.href ||
+      location.pathname.startsWith(`${link.href}/`)
+    );
+  };
 
   return (
     <header className="sticky top-0 z-50 pt-4 pb-2">
-      <div className="mx-auto max-w-[1200px] px-">
+      <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
         <div className="flex h-16 items-center justify-between rounded-full border border-white/15 bg-[#030712]/95 px-5 shadow-2xl backdrop-blur-xl md:px-7">
 
           {/* LOGO */}
-          <Link to="/" className="flex shrink-0 items-center gap-2">
+          <Link
+            to="/"
+            onClick={() => {
+              setMenuOpen(false);
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+            className="flex shrink-0 items-center gap-2"
+          >
             <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
               <rect width="36" height="36" rx="10" fill="#030712" />
+
               <rect
                 x="0.75"
                 y="0.75"
@@ -31,6 +76,7 @@ export default function Navbar() {
                 stroke="#38BDF8"
                 strokeWidth="1.5"
               />
+
               <path
                 d="M8.5 14L13 24L18 15L23 24L27.5 12"
                 stroke="white"
@@ -38,6 +84,7 @@ export default function Navbar() {
                 strokeLinecap="round"
                 strokeLinejoin="round"
               />
+
               <circle cx="8.5" cy="14" r="1.8" fill="#38BDF8" />
               <circle cx="27.5" cy="12" r="3" fill="#38BDF8" />
             </svg>
@@ -50,11 +97,12 @@ export default function Navbar() {
           {/* DESKTOP NAVIGATION */}
           <nav className="hidden items-center gap-7 lg:flex">
             {navLinks.map((link) => (
-              <a
+              <button
                 key={link.name}
-                href={link.href}
+                type="button"
+                onClick={() => handleNavigation(link)}
                 className={`relative whitespace-nowrap text-sm font-semibold transition-colors ${
-                  link.name === "Home"
+                  isActive(link)
                     ? "text-sky-400"
                     : "text-white/85 hover:text-sky-400"
                 }`}
@@ -66,7 +114,7 @@ export default function Navbar() {
                 )}
 
                 {link.name}
-              </a>
+              </button>
             ))}
           </nav>
 
@@ -105,16 +153,27 @@ export default function Navbar() {
           <div className="mt-3 rounded-2xl border border-white/15 bg-[#030712] p-5 shadow-2xl lg:hidden">
             <nav className="flex flex-col gap-1">
               {navLinks.map((link) => (
-                <a
+                <button
                   key={link.name}
-                  href={link.href}
-                  onClick={() => setMenuOpen(false)}
-                  className="rounded-lg px-4 py-3 font-medium text-white/90 transition hover:bg-white/10 hover:text-sky-400"
+                  type="button"
+                  onClick={() => handleNavigation(link)}
+                  className={`rounded-lg px-4 py-3 text-left font-medium transition hover:bg-white/10 hover:text-sky-400 ${
+                    isActive(link)
+                      ? "bg-white/10 text-sky-400"
+                      : "text-white/90"
+                  }`}
                 >
                   {link.name}
-                </a>
+
+                  {link.badge && (
+                    <span className="ml-2 rounded-full bg-sky-400 px-2 py-0.5 text-[9px] font-bold text-slate-950">
+                      {link.badge}
+                    </span>
+                  )}
+                </button>
               ))}
 
+              {/* MOBILE LOGIN */}
               <Link
                 to="/login"
                 onClick={() => setMenuOpen(false)}
@@ -123,6 +182,7 @@ export default function Navbar() {
                 Login
               </Link>
 
+              {/* MOBILE SIGN UP */}
               <Link
                 to="/register"
                 onClick={() => setMenuOpen(false)}

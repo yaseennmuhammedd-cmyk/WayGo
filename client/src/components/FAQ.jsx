@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link, useLocation } from "react-router-dom";
 import { Plus, Minus, MessageCircle, ArrowUpRight } from "lucide-react";
 
 const faqs = [
@@ -36,10 +37,13 @@ const faqs = [
 
 function FAQ() {
   const [activeIndex, setActiveIndex] = useState(0);
+  const location = useLocation();
 
   const toggleFAQ = (index) => {
     setActiveIndex(activeIndex === index ? null : index);
   };
+
+  const isContactActive = location.pathname === "/contact";
 
   return (
     <section id="faq" className="bg-white px-5 py-20 sm:px-8 lg:px-16">
@@ -78,13 +82,17 @@ function FAQ() {
               </p>
             </div>
 
-            <a
-              href="mailto:support@waygo.com"
-              className="mt-10 inline-flex w-fit items-center gap-3 rounded-full bg-white px-6 py-3 font-semibold text-[#0284C7] transition hover:bg-sky-50"
+            <Link
+              to="/contact"
+              className={`mt-10 inline-flex w-fit items-center gap-3 rounded-full px-6 py-3 font-semibold transition duration-300 ${
+                isContactActive
+                  ? "bg-slate-950 text-white"
+                  : "bg-white text-[#0284C7] hover:bg-sky-50"
+              }`}
             >
               Contact Us
               <ArrowUpRight size={18} />
-            </a>
+            </Link>
           </div>
 
           {/* FAQ Accordion */}

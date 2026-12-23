@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   MapPin,
   ArrowLeft,
@@ -79,6 +80,8 @@ const categories = [
 ];
 
 function Destinations() {
+  const navigate = useNavigate();
+
   const [activeCategory, setActiveCategory] = useState("All");
   const [startIndex, setStartIndex] = useState(0);
 
@@ -261,11 +264,10 @@ function Destinations() {
           </div>
 
           <button
-            onClick={() =>
-              document
-                .getElementById("group-trips-carousel")
-                ?.scrollIntoView({ behavior: "smooth" })
-            }
+            onClick={() => {
+              navigate("/trips");
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
             className="rounded-full bg-sky-400 px-6 py-3 text-xs font-bold text-[#071426] transition hover:bg-sky-500"
           >
             Explore Group Trips →

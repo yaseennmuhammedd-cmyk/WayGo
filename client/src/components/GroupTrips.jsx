@@ -1,3 +1,4 @@
+import { useNavigate } from "react-router-dom";
 import {
   MapPin,
   CalendarDays,
@@ -50,6 +51,8 @@ const groupTrips = [
 ];
 
 function GroupTrips() {
+  const navigate = useNavigate();
+
   return (
     <section
       id="group-trips-carousel"
@@ -73,13 +76,16 @@ function GroupTrips() {
             </p>
           </div>
 
-          <a
-            href="#destinations-carousel"
+          <button
+            onClick={() => {
+              navigate("/trips");
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
             className="flex w-fit items-center gap-2 text-sm font-bold text-sky-600 transition hover:text-sky-700"
           >
             Explore destinations
             <ArrowUpRight size={17} />
-          </a>
+          </button>
         </div>
 
         {/* Trip Cards */}
@@ -128,13 +134,13 @@ function GroupTrips() {
               {/* Details */}
               <div className="p-5">
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-3">
                     <div className="flex items-center gap-2 text-xs text-slate-500">
                       <CalendarDays size={16} className="text-sky-500" />
                       Travel Date
                     </div>
 
-                    <span className="text-xs font-semibold text-slate-700">
+                    <span className="text-right text-xs font-semibold text-slate-700">
                       {trip.date}
                     </span>
                   </div>
@@ -178,11 +184,7 @@ function GroupTrips() {
                   </div>
 
                   <button
-                    onClick={() =>
-                      document
-                        .getElementById("contact")
-                        ?.scrollIntoView({ behavior: "smooth" })
-                    }
+                    onClick={() => navigate("/register")}
                     className="flex items-center gap-2 rounded-full bg-sky-400 px-5 py-3 text-xs font-bold text-[#071426] transition hover:bg-sky-500"
                   >
                     Join Trip
@@ -206,12 +208,12 @@ function GroupTrips() {
             </p>
           </div>
 
-          <a
-            href="#contact"
+          <button
+            onClick={() => navigate("/register")}
             className="rounded-full bg-[#111827] px-7 py-3.5 text-xs font-bold text-white transition hover:bg-sky-500 hover:text-[#071426]"
           >
             Create Your Trip
-          </a>
+          </button>
         </div>
       </div>
     </section>
