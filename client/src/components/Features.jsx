@@ -1,32 +1,29 @@
-import {
-  Route,
-  Split,
-  Wallet,
-  ShieldCheck,
-  CheckCircle2,
-} from "lucide-react";
+import itineraryIcon from "../assets/shared-itinerary.svg";
+import splitIcon from "../assets/expense-split.svg";
+import budgetIcon from "../assets/budget-tracking.svg";
+import settlementIcon from "../assets/settlement.svg";
 
 const features = [
   {
-    icon: Route,
+    icon: itineraryIcon,
     title: "Shared Itineraries",
     description:
       "Every stay, flight, and activity organized in one collaborative timeline.",
   },
   {
-    icon: Split,
+    icon: splitIcon,
     title: "Instant Fair Splits",
     description:
       "Zero hidden math — split bills evenly or by custom shares in one tap.",
   },
   {
-    icon: Wallet,
+    icon: budgetIcon,
     title: "Live Budget Tracking",
     description:
       "Watch your remaining group funds update automatically as expenses are logged.",
   },
   {
-    icon: ShieldCheck,
+    icon: settlementIcon,
     title: "One-Tap Settlements",
     description:
       "Clear summaries of who owes whom, with minimal transfers at trip end.",
@@ -61,28 +58,28 @@ function Features() {
 
           {/* Feature Cards */}
           <div className="mt-8 grid gap-4 sm:grid-cols-2">
-            {features.map((feature) => {
-              const Icon = feature.icon;
-
-              return (
-                <div
-                  key={feature.title}
-                  className="group rounded-xl border border-white/10 bg-white/[0.07] p-5 backdrop-blur-lg transition duration-300 hover:-translate-y-1 hover:border-sky-400/50 hover:bg-white/[0.11]"
-                >
-                  <div className="flex h-11 w-11 items-center justify-center rounded-full bg-sky-400 text-[#071426] shadow-lg shadow-sky-400/20 transition group-hover:scale-110">
-                    <Icon size={21} />
-                  </div>
-
-                  <h3 className="mt-4 text-sm font-bold text-white">
-                    {feature.title}
-                  </h3>
-
-                  <p className="mt-2 text-xs leading-6 text-slate-300">
-                    {feature.description}
-                  </p>
+            {features.map((feature) => (
+              <div
+                key={feature.title}
+                className="group rounded-xl border border-white/10 bg-white/[0.07] p-5 backdrop-blur-lg transition duration-300 hover:-translate-y-1 hover:border-sky-400/50 hover:bg-white/[0.11]"
+              >
+                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-sky-400/15 ring-1 ring-sky-400/30 transition duration-300 group-hover:scale-110 group-hover:bg-sky-400/25">
+                  <img
+                    src={feature.icon}
+                    alt=""
+                    className="h-7 w-7 object-contain"
+                  />
                 </div>
-              );
-            })}
+
+                <h3 className="mt-4 text-sm font-bold text-white">
+                  {feature.title}
+                </h3>
+
+                <p className="mt-2 text-xs leading-6 text-slate-300">
+                  {feature.description}
+                </p>
+              </div>
+            ))}
           </div>
         </div>
 
@@ -96,20 +93,6 @@ function Features() {
             />
 
             <div className="absolute inset-0 rounded-2xl bg-gradient-to-t from-[#071426]/70 via-transparent to-transparent" />
-
-            {/* Image Bottom Info */}
-            <div className="absolute bottom-5 left-5 right-5 flex items-center justify-between rounded-xl border border-white/20 bg-[#111827]/80 p-4 backdrop-blur-lg">
-              <div className="flex items-center gap-2">
-                <CheckCircle2 size={17} className="text-sky-400" />
-                <span className="text-xs font-semibold text-white">
-                  Real-time group sync
-                </span>
-              </div>
-
-              <span className="text-xs font-bold text-sky-400">
-                100% Transparent
-              </span>
-            </div>
           </div>
 
           {/* Decorative Glow */}

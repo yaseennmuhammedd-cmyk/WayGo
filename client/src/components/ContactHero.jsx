@@ -1,5 +1,5 @@
 import { ArrowUpRight, MessageCircle } from "lucide-react";
-import heroImage from "../assets/hikers-rock.jpg";
+import heroImage from "../assets/hikers-rock.webp";
 
 export default function ContactHero() {
   return (

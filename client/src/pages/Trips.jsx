@@ -9,11 +9,10 @@ export default function Trips() {
       <Navbar />
 
       <main className="min-h-screen bg-white">
-        {/* Destinations including Jaipur */}
+      
         <Destinations />
 
-        {/* Featured Group Trips */}
-        <GroupTrips />
+     
       </main>
 
       <Footer />

@@ -1,5 +1,5 @@
 import { Users, MoveRight } from "lucide-react";
-import heroImage from "../assets/man-holding-map-guiding-his-friends-road-trip.jpg";
+import heroImage from "../assets/man-holding-map-guiding-his-friends-road-trip.webp";
 
 export default function AboutHero() {
   return (

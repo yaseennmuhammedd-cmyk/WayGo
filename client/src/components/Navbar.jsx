@@ -7,12 +7,12 @@ export default function Navbar() {
   const location = useLocation();
 
   const navLinks = [
-    { name: "Home", href: "/", type: "route" },
-    { name: "Trips", href: "/trips", type: "route", badge: "New" },
-    { name: "Blog", href: "/blog", type: "route" },
+    // { name: "Home", href: "/", type: "route" },
     { name: "About", href: "/about", type: "route" },
+    { name: "Trips", href: "/trips", type: "route",   },
+    { name: "Plan", href: "/subscription", type: "route" },
+    { name: "Blog", href: "/blog", type: "route" },
     { name: "Contact Us", href: "/contact", type: "route" },
-    { name: "FAQ's", href: "/#faq", type: "section" },
   ];
 
   const handleNavigation = (link) => {
@@ -52,8 +52,8 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-50 pt-4 pb-2">
-      <div className="mx-auto max-w-[1200px] px-4 sm:px-6">
-        <div className="flex h-16 items-center justify-between rounded-full border border-white/15 bg-[#030712]/95 px-5 shadow-2xl backdrop-blur-xl md:px-7">
+      <div className="mx-auto max-w-[1350px] px-4 sm:px-6 lg:px-8">
+        <div className="flex h-20 items-center justify-between rounded-full border border-white/15 bg-[#030712]/95 px-6 shadow-2xl backdrop-blur-xl sm:px-8 lg:px-10">
 
           {/* LOGO */}
           <Link
@@ -62,11 +62,10 @@ export default function Navbar() {
               setMenuOpen(false);
               window.scrollTo({ top: 0, behavior: "smooth" });
             }}
-            className="flex shrink-0 items-center gap-2"
+            className="flex shrink-0 items-center gap-3"
           >
-            <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+            <svg width="44" height="44" viewBox="0 0 36 36" fill="none">
               <rect width="36" height="36" rx="10" fill="#030712" />
-
               <rect
                 x="0.75"
                 y="0.75"
@@ -76,7 +75,6 @@ export default function Navbar() {
                 stroke="#38BDF8"
                 strokeWidth="1.5"
               />
-
               <path
                 d="M8.5 14L13 24L18 15L23 24L27.5 12"
                 stroke="white"
@@ -84,12 +82,11 @@ export default function Navbar() {
                 strokeLinecap="round"
                 strokeLinejoin="round"
               />
-
               <circle cx="8.5" cy="14" r="1.8" fill="#38BDF8" />
               <circle cx="27.5" cy="12" r="3" fill="#38BDF8" />
             </svg>
 
-            <span className="text-2xl font-bold tracking-tight text-white">
+            <span className="text-3xl font-bold tracking-tight text-white">
               way<span className="text-sky-400">go</span>
             </span>
           </Link>
@@ -101,14 +98,14 @@ export default function Navbar() {
                 key={link.name}
                 type="button"
                 onClick={() => handleNavigation(link)}
-                className={`relative whitespace-nowrap text-sm font-semibold transition-colors ${
+                className={`relative whitespace-nowrap text-base font-semibold transition-colors ${
                   isActive(link)
                     ? "text-sky-400"
                     : "text-white/85 hover:text-sky-400"
                 }`}
               >
                 {link.badge && (
-                  <span className="absolute -top-4 left-1/2 -translate-x-1/2 rounded-full bg-sky-400 px-2 py-0.5 text-[9px] font-bold uppercase text-slate-950">
+                  <span className="absolute -top-5 left-1/2 -translate-x-1/2 rounded-full bg-sky-400 px-2.5 py-0.5 text-[10px] font-bold uppercase text-slate-950">
                     {link.badge}
                   </span>
                 )}
@@ -119,30 +116,30 @@ export default function Navbar() {
           </nav>
 
           {/* LOGIN AND SIGN UP */}
-          <div className="hidden shrink-0 items-center gap-3 sm:flex">
+          <div className="hidden shrink-0 items-center gap-4 sm:flex">
             <Link
               to="/login"
-              className="rounded-full border border-white/30 px-5 py-3 text-sm font-bold text-white transition hover:border-sky-400 hover:text-sky-400"
+              className="rounded-full border border-white/30 px-6 py-3.5 text-base font-bold text-white transition hover:border-sky-400 hover:text-sky-400"
             >
               Login
             </Link>
 
-            <Link
+            {/* <Link
               to="/register"
-              className="rounded-full bg-sky-400 px-5 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-sky-400/20 transition-all hover:-translate-y-0.5 hover:bg-sky-300"
+              className="rounded-full bg-sky-400 px-6 py-3.5 text-base font-bold text-slate-950 shadow-lg shadow-sky-400/20 transition-all hover:-translate-y-0.5 hover:bg-sky-300"
             >
-              Sign Up →
-            </Link>
+              Sign Up 
+            </Link> */}
           </div>
 
           {/* MOBILE MENU BUTTON */}
           <button
             onClick={() => setMenuOpen(!menuOpen)}
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 text-white hover:bg-white/10 lg:hidden"
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-white/20 text-white hover:bg-white/10 lg:hidden"
             aria-label="Toggle navigation"
             aria-expanded={menuOpen}
           >
-            <span className="text-xl">
+            <span className="text-2xl">
               {menuOpen ? "✕" : "☰"}
             </span>
           </button>
@@ -157,7 +154,7 @@ export default function Navbar() {
                   key={link.name}
                   type="button"
                   onClick={() => handleNavigation(link)}
-                  className={`rounded-lg px-4 py-3 text-left font-medium transition hover:bg-white/10 hover:text-sky-400 ${
+                  className={`rounded-lg px-4 py-3.5 text-left text-base font-medium transition hover:bg-white/10 hover:text-sky-400 ${
                     isActive(link)
                       ? "bg-white/10 text-sky-400"
                       : "text-white/90"
@@ -166,7 +163,7 @@ export default function Navbar() {
                   {link.name}
 
                   {link.badge && (
-                    <span className="ml-2 rounded-full bg-sky-400 px-2 py-0.5 text-[9px] font-bold text-slate-950">
+                    <span className="ml-2 rounded-full bg-sky-400 px-2 py-0.5 text-[10px] font-bold text-slate-950">
                       {link.badge}
                     </span>
                   )}
@@ -177,7 +174,7 @@ export default function Navbar() {
               <Link
                 to="/login"
                 onClick={() => setMenuOpen(false)}
-                className="mt-3 rounded-full border border-white/30 py-3 text-center font-bold text-white transition hover:border-sky-400 hover:text-sky-400"
+                className="mt-3 rounded-full border border-white/30 py-3.5 text-center text-base font-bold text-white transition hover:border-sky-400 hover:text-sky-400"
               >
                 Login
               </Link>
@@ -186,7 +183,7 @@ export default function Navbar() {
               <Link
                 to="/register"
                 onClick={() => setMenuOpen(false)}
-                className="rounded-full bg-sky-400 py-3 text-center font-bold text-slate-950 transition hover:bg-sky-300"
+                className="rounded-full bg-sky-400 py-3.5 text-center text-base font-bold text-slate-950 transition hover:bg-sky-300"
               >
                 Create Account →
               </Link>

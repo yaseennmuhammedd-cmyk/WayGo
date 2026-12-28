@@ -1,18 +1,20 @@
-import { Flag, Eye } from "lucide-react";
+
+import visionIcon from "../assets/vision-svgrepo-com.svg";
+import missionIcon from "../assets/dart-mission-goal-success-svgrepo-com.svg";
 
 const items = [
   {
     title: "Our Mission",
     description:
       "To make group travel planning simple, transparent and stress-free.",
-    icon: Flag,
+    icon: missionIcon,
     dark: false,
   },
   {
     title: "Our Vision",
     description:
       "To connect people through memorable journeys and smarter travel experiences.",
-    icon: Eye,
+    icon:visionIcon,
     dark: true,
   },
 ];
@@ -33,9 +35,13 @@ export default function MissionVision() {
                   : "border-slate-200 bg-white text-slate-900"
               }`}
             >
-              <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-full bg-sky-400 text-slate-950">
-                <Icon size={22} />
-              </div>
+              <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-full bg-sky-400">
+  <img
+    src={item.icon}
+    alt={`${item.title} icon`}
+    className="h-7 w-7 object-contain"
+  />
+</div>
 
               <h3 className="text-2xl font-bold">{item.title}</h3>
 

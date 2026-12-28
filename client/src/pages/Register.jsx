@@ -1,7 +1,7 @@
-
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
+  Home,
   User,
   Mail,
   LockKeyhole,
@@ -34,33 +34,51 @@ export default function Register() {
   });
 
   const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+    const { name, value } = e.target;
+
+    if (name === "password" || name === "confirmPassword") {
+      if (!/^[a-zA-Z0-9]*$/.test(value) || value.length > 8) {
+        return;
+      }
+    }
+
+    setFormData({
+      ...formData,
+      [name]: value,
+    });
+
+    setError("");
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
     setError("");
 
-    if (formData.name.trim().length < 3)
+    if (formData.name.trim().length < 3) {
       return setError("Name must contain at least 3 characters.");
+    }
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email))
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
       return setError("Please enter a valid email address.");
+    }
 
-    if (!formData.dob || new Date(formData.dob) >= new Date())
+    if (!formData.dob || new Date(formData.dob) >= new Date()) {
       return setError("Please enter a valid date of birth.");
+    }
 
-    if (!formData.gender)
+    if (!formData.gender) {
       return setError("Please select your gender.");
+    }
 
-    if (formData.password.length < 8)
-      return setError("Password must contain at least 8 characters.");
+    if (!/^[a-zA-Z0-9]{8}$/.test(formData.password)) {
+      return setError(
+        "Password must contain exactly 8 letters or numbers."
+      );
+    }
 
-    if (!/[A-Z]/.test(formData.password) || !/[0-9]/.test(formData.password))
-      return setError("Password must include an uppercase letter and a number.");
-
-    if (formData.password !== formData.confirmPassword)
+    if (formData.password !== formData.confirmPassword) {
       return setError("Passwords do not match.");
+    }
 
     const registrationData = {
       name: formData.name.trim(),
@@ -75,13 +93,11 @@ export default function Register() {
     alert("Registration successful!");
   };
 
- 
-const inputClass =
-  "w-full border-b border-white/30 bg-transparent px-4 py-3 pl-11 text-sm text-white outline-none transition placeholder:text-white/50 hover:border-white/60 focus:border-sky-300 focus:ring-0";
+  const inputClass =
+    "w-full border-b border-white/30 bg-transparent px-4 py-3 pl-11 text-sm text-white outline-none transition placeholder:text-white/50 hover:border-white/60 focus:border-sky-300 focus:ring-0";
 
-const iconClass =
-  "absolute left-4 top-1/2 -translate-y-1/2 text-white/65";
-
+  const iconClass =
+    "absolute left-4 top-1/2 -translate-y-1/2 text-white/65";
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-slate-950">
@@ -100,11 +116,29 @@ const iconClass =
         <Link to="/" className="flex items-center gap-2">
           <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
             <rect width="36" height="36" rx="10" fill="#030712" />
-            <rect x="0.75" y="0.75" width="34.5" height="34.5" rx="9.25" stroke="#38BDF8" strokeWidth="1.5" />
-            <path d="M8.5 14L13 24L18 15L23 24L27.5 12" stroke="white" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+
+            <rect
+              x="0.75"
+              y="0.75"
+              width="34.5"
+              height="34.5"
+              rx="9.25"
+              stroke="#38BDF8"
+              strokeWidth="1.5"
+            />
+
+            <path
+              d="M8.5 14L13 24L18 15L23 24L27.5 12"
+              stroke="white"
+              strokeWidth="2.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+
             <circle cx="8.5" cy="14" r="1.8" fill="#38BDF8" />
             <circle cx="27.5" cy="12" r="3" fill="#38BDF8" />
           </svg>
+
           <span className="text-2xl font-bold text-white">
             way<span className="text-sky-400">go</span>
           </span>
@@ -112,9 +146,10 @@ const iconClass =
 
         <Link
           to="/"
-          className="rounded-full border border-white/30 px-5 py-2.5 text-sm font-medium text-white transition hover:border-sky-300 hover:text-sky-300"
+          className="flex items-center gap-2 rounded-full border border-white/30 bg-slate-950/20 px-5 py-3 text-sm font-semibold text-white backdrop-blur-md transition hover:border-sky-400 hover:text-sky-400"
         >
-          Back to Home
+          <Home size={17} />
+          <span>Back to Home</span>
         </Link>
       </header>
 
@@ -147,6 +182,7 @@ const iconClass =
             <div className="flex h-12 w-12 items-center justify-center rounded-full border border-white/25 bg-white/10 backdrop-blur-md">
               <Plane size={22} className="text-sky-300" />
             </div>
+
             <div>
               <p className="font-semibold text-white">Travel together</p>
               <p className="text-sm text-white/55">
@@ -180,10 +216,12 @@ const iconClass =
               {/* Name */}
               <div>
                 <label className="mb-1.5 block text-sm font-medium text-white/80">
-                  Full Name
+                  Full Name*
                 </label>
+
                 <div className="relative">
                   <User className={iconClass} size={18} />
+
                   <input
                     type="text"
                     name="name"
@@ -199,10 +237,12 @@ const iconClass =
               {/* Email */}
               <div>
                 <label className="mb-1.5 block text-sm font-medium text-white/80">
-                  Email Address
+                  Email Address*
                 </label>
+
                 <div className="relative">
                   <Mail className={iconClass} size={18} />
+
                   <input
                     type="email"
                     name="email"
@@ -219,10 +259,12 @@ const iconClass =
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="mb-1.5 block text-sm font-medium text-white/80">
-                    Date of Birth
+                    Date of Birth*
                   </label>
+
                   <div className="relative">
                     <CalendarDays className={iconClass} size={18} />
+
                     <input
                       type="date"
                       name="dob"
@@ -237,10 +279,12 @@ const iconClass =
 
                 <div>
                   <label className="mb-1.5 block text-sm font-medium text-white/80">
-                    Gender
+                    Gender*
                   </label>
+
                   <div className="relative">
                     <Users className={iconClass} size={18} />
+
                     <select
                       name="gender"
                       value={formData.gender}
@@ -248,11 +292,28 @@ const iconClass =
                       className={`${inputClass} appearance-none`}
                       required
                     >
-                      <option value="" className="bg-slate-900">Select</option>
-                      <option value="Male" className="bg-slate-900">Male</option>
-                      <option value="Female" className="bg-slate-900">Female</option>
-                      <option value="Other" className="bg-slate-900">Other</option>
-                      <option value="Prefer not to say" className="bg-slate-900">Prefer not to say</option>
+                      <option value="" className="bg-slate-900">
+                        Select
+                      </option>
+
+                      <option value="Male" className="bg-slate-900">
+                        Male
+                      </option>
+
+                      <option value="Female" className="bg-slate-900">
+                        Female
+                      </option>
+
+                      <option value="Other" className="bg-slate-900">
+                        Other
+                      </option>
+
+                      <option
+                        value="Prefer not to say"
+                        className="bg-slate-900"
+                      >
+                        Prefer not to say
+                      </option>
                     </select>
                   </div>
                 </div>
@@ -261,10 +322,12 @@ const iconClass =
               {/* Address */}
               <div>
                 <label className="mb-1.5 block text-sm font-medium text-white/80">
-                  Address <span className="text-white/40">(Optional)</span>
+                  Address <span className="text-white/40"></span>
                 </label>
+
                 <div className="relative">
                   <MapPin className={iconClass} size={18} />
+
                   <input
                     type="text"
                     name="address"
@@ -279,76 +342,108 @@ const iconClass =
               {/* Password */}
               <div>
                 <label className="mb-1.5 block text-sm font-medium text-white/80">
-                  Password
+                  Password*
                 </label>
+
                 <div className="relative">
                   <LockKeyhole className={iconClass} size={18} />
+
                   <input
                     type={showPassword ? "text" : "password"}
                     name="password"
                     value={formData.password}
                     onChange={handleChange}
-                    placeholder="Create a password"
+                    placeholder="Enter exactly 8 letters or numbers"
+                    maxLength={8}
                     className={`${inputClass} pr-12`}
                     required
                   />
+
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
                     className="absolute right-4 top-1/2 -translate-y-1/2 text-white/50 hover:text-sky-300"
                   >
-                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                    {showPassword ? (
+                      <EyeOff size={18} />
+                    ) : (
+                      <Eye size={18} />
+                    )}
                   </button>
                 </div>
+
               </div>
 
               {/* Confirm Password */}
               <div>
                 <label className="mb-1.5 block text-sm font-medium text-white/80">
-                  Confirm Password
+                  Confirm Password*
                 </label>
+
                 <div className="relative">
                   <LockKeyhole className={iconClass} size={18} />
+
                   <input
                     type={showConfirmPassword ? "text" : "password"}
                     name="confirmPassword"
                     value={formData.confirmPassword}
                     onChange={handleChange}
                     placeholder="Confirm your password"
+                    maxLength={8}
                     className={`${inputClass} pr-12`}
                     required
                   />
+
                   <button
                     type="button"
-                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                    onClick={() =>
+                      setShowConfirmPassword(!showConfirmPassword)
+                    }
                     className="absolute right-4 top-1/2 -translate-y-1/2 text-white/50 hover:text-sky-300"
                   >
-                    {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                    {showConfirmPassword ? (
+                      <EyeOff size={18} />
+                    ) : (
+                      <Eye size={18} />
+                    )}
                   </button>
                 </div>
               </div>
 
               {/* Terms */}
               <label className="flex items-start gap-2 text-xs leading-5 text-white/55">
-                <input type="checkbox" required className="mt-1 accent-sky-400" />
+                <input
+                  type="checkbox"
+                  required
+                  className="mt-1 accent-sky-400"
+                />
+
                 <span>
                   I agree to the{" "}
-                  <Link to="/terms" className="font-semibold text-sky-300 hover:underline">
+                  <Link
+                    to="/terms"
+                    className="font-semibold text-sky-300 hover:underline"
+                  >
                     Terms & Conditions
                   </Link>{" "}
                   and{" "}
-                  <Link to="/privacy" className="font-semibold text-sky-300 hover:underline">
+                  <Link
+                    to="/privacy"
+                    className="font-semibold text-sky-300 hover:underline"
+                  >
                     Privacy Policy
                   </Link>.
                 </span>
               </label>
 
+              {/* Error Message */}
               {error && (
                 <p className="rounded-lg border border-red-400/20 bg-red-500/10 px-3 py-2 text-sm text-red-300">
                   {error}
                 </p>
               )}
 
+              {/* Submit Button */}
               <button
                 type="submit"
                 className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#38BDF8] py-3.5 font-bold text-slate-950 shadow-lg shadow-sky-400/20 transition hover:-translate-y-0.5 hover:bg-sky-300"
@@ -360,7 +455,10 @@ const iconClass =
 
             <p className="mt-6 text-center text-sm text-white/55">
               Already have an account?{" "}
-              <Link to="/login" className="font-bold text-sky-300 hover:text-sky-200">
+              <Link
+                to="/login"
+                className="font-bold text-sky-300 hover:text-sky-200"
+              >
                 Login
               </Link>
             </p>
