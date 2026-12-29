@@ -94,6 +94,12 @@ function Footer() {
               </li>
 
               <li>
+                <Link to="/trips" className={linkClass("/trips")}>
+                  Trips
+                </Link>
+              </li>
+
+              <li>
                 <Link to="/blog" className={linkClass("/blog")}>
                   Blog
                 </Link>

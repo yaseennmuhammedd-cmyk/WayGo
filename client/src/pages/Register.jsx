@@ -198,7 +198,7 @@ export default function Register() {
 
             <div className="mb-7">
               <div className="mb-3 flex items-center gap-2 text-xs font-bold tracking-[0.2em] text-sky-300">
-                <Sparkles size={15} />
+               
                 JOIN WAYGO
               </div>
 

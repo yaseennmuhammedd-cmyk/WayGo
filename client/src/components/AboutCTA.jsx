@@ -19,12 +19,7 @@ export default function AboutCTA() {
           </p>
         </div>
 
-        <Link
-          to="/register"
-          className="inline-flex shrink-0 items-center gap-2 rounded-full bg-sky-400 px-7 py-3.5 text-sm font-bold text-slate-950 shadow-lg transition hover:-translate-y-1 hover:bg-sky-300"
-        >
-          Explore WAYGO <ArrowRight size={18} />
-        </Link>
+   
       </div>
     </section>
   );

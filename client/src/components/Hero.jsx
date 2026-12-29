@@ -112,10 +112,11 @@ function Hero() {
           <div className="mt-6 flex flex-wrap items-center gap-5">
             <div className="flex -space-x-3">
               {[
-                "photo-1535713875002-d1d0cf377fde",
+                
                 "photo-1494790108377-be9c29b29330",
                 "photo-1500648767791-00dcc994a43e",
                 "photo-1534528741775-53994a69daeb",
+                "photo-1535713875002-d1d0cf377fde",
               ].map((photo) => (
                 <img
                   key={photo}
@@ -146,17 +147,7 @@ function Hero() {
         </div>
       </div>
 
-      <button
-        onClick={() =>
-          document
-            .getElementById("destinations-carousel")
-            ?.scrollIntoView({ behavior: "smooth" })
-        }
-        className="relative mx-auto mt-2 hidden items-center gap-2 text-xs font-semibold text-slate-500 transition hover:text-[#38BDF8] lg:flex"
-      >
-        Explore destinations
-        <ArrowRight size={15} className="rotate-90" />
-      </button>
+     
     </section>
   );
 }

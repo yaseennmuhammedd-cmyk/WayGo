@@ -3,7 +3,7 @@ import heroImage from "../assets/man-holding-map-guiding-his-friends-road-trip.w
 
 export default function AboutHero() {
   return (
-   <section className="relative isolate -mt-24 min-h-[650px] overflow-hidden px-5 pb-16 pt-40 sm:px-8 lg:min-h-[760px] lg:px-16">
+   <section className="relative isolate -mt-26 min-h-[650px] overflow-hidden px-5 pb-16 pt-40 sm:px-8 lg:min-h-[760px] lg:px-16">
       <div className="absolute inset-0">
         <img
           src={heroImage}

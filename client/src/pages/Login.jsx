@@ -7,7 +7,6 @@ import {
   Eye,
   EyeOff,
   ArrowRight,
-  Plane,
   Home,
   Globe2,
   Users,
@@ -16,6 +15,7 @@ import {
 } from "lucide-react";
 
 import heroImage from "../assets/tourist-taking-photos-nature-landscape-using-his-smartphone.jpg";
+import waygoIcon from "../assets/waygo-icon.svg";
 
 export default function Login() {
   const navigate = useNavigate();
@@ -71,7 +71,6 @@ export default function Login() {
 
     setLoading(true);
 
-    // Connect your backend login API here.
     console.log({
       ...formData,
       rememberMe,
@@ -98,24 +97,11 @@ export default function Login() {
       {/* Header */}
       <header className="relative z-20 flex items-center justify-between px-6 py-6 sm:px-10 lg:px-16">
         <Link to="/" className="flex items-center gap-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-sky-400 bg-slate-950/90 shadow-lg shadow-sky-400/20">
-            <svg
-              width="29"
-              height="29"
-              viewBox="0 0 36 36"
-              fill="none"
-            >
-              <path
-                d="M8.5 14L13 24L18 15L23 24L27.5 12"
-                stroke="white"
-                strokeWidth="2.6"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-              <circle cx="8.5" cy="14" r="2" fill="#38BDF8" />
-              <circle cx="27.5" cy="12" r="3" fill="#38BDF8" />
-            </svg>
-          </div>
+          <img
+            src={waygoIcon}
+            alt="WAYGO Logo"
+            className="h-12 w-12 object-contain"
+          />
 
           <span className="text-3xl font-bold tracking-tight text-white">
             way<span className="text-sky-400">go</span>
@@ -136,7 +122,7 @@ export default function Login() {
         {/* Left Content */}
         <section className="flex flex-col justify-center text-white">
           <div className="mb-5 flex w-fit items-center gap-2 rounded-full border border-sky-300/40 bg-sky-400/15 px-4 py-2 text-sm font-medium text-sky-200 backdrop-blur-md">
-            <Sparkles size={16} />
+      
             Your journey starts here
           </div>
 
@@ -197,8 +183,12 @@ export default function Login() {
             {/* Card Heading */}
             <div className="mb-9 text-center">
               <div className="mb-5 flex justify-center">
-                <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-sky-400/15 text-sky-400">
-                  <Plane size={34} />
+                <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-sky-400/30 bg-sky-400/10">
+                  <img
+                    src={waygoIcon}
+                    alt="WAYGO"
+                    className="h-12 w-12 object-contain"
+                  />
                 </div>
               </div>
 
@@ -213,70 +203,81 @@ export default function Login() {
 
             {/* Login Form */}
             <form onSubmit={handleSubmit} className="space-y-6">
-              
-{/* Email */}
-<div>
-  <div
-    className={`flex items-center gap-4 border-b ${
-      errors.email
-        ? "border-red-400"
-        : "border-white/40 focus-within:border-sky-400"
-    } bg-transparent px-5 py-4 transition`}
-  >
-    <Mail className="shrink-0 text-white/75" size={23} />
+              {/* Email */}
+              <div>
+                <div
+                  className={`flex items-center gap-4 border-b ${
+                    errors.email
+                      ? "border-red-400"
+                      : "border-white/40 focus-within:border-sky-400"
+                  } bg-transparent px-5 py-4 transition`}
+                >
+                  <Mail className="shrink-0 text-white/75" size={23} />
 
-    <input
-      type="email"
-      name="email"
-      value={formData.email}
-      onChange={handleChange}
-      placeholder="Email Address"
-      autoComplete="email"
-      className="w-full bg-transparent text-white outline-none placeholder:text-white/65"
-    />
-  </div>
+                  <input
+                    type="email"
+                    name="email"
+                    value={formData.email}
+                    onChange={handleChange}
+                    placeholder="Email Address"
+                    autoComplete="email"
+                    className="w-full bg-transparent text-white outline-none placeholder:text-white/65"
+                  />
+                </div>
 
-  {errors.email && (
-    <p className="mt-2 text-sm text-red-300">{errors.email}</p>
-  )}
-</div>
+                {errors.email && (
+                  <p className="mt-2 text-sm text-red-300">
+                    {errors.email}
+                  </p>
+                )}
+              </div>
 
-{/* Password */}
-<div>
-  <div
-    className={`flex items-center gap-4 border-b ${
-      errors.password
-        ? "border-red-400"
-        : "border-white/40 focus-within:border-sky-400"
-    } bg-transparent px-5 py-4 transition`}
-  >
-    <LockKeyhole className="shrink-0 text-white/75" size={23} />
+              {/* Password */}
+              <div>
+                <div
+                  className={`flex items-center gap-4 border-b ${
+                    errors.password
+                      ? "border-red-400"
+                      : "border-white/40 focus-within:border-sky-400"
+                  } bg-transparent px-5 py-4 transition`}
+                >
+                  <LockKeyhole
+                    className="shrink-0 text-white/75"
+                    size={23}
+                  />
 
-    <input
-      type={showPassword ? "text" : "password"}
-      name="password"
-      value={formData.password}
-      onChange={handleChange}
-      placeholder="Password"
-      autoComplete="current-password"
-      className="w-full bg-transparent text-white outline-none placeholder:text-white/65"
-    />
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    name="password"
+                    value={formData.password}
+                    onChange={handleChange}
+                    placeholder="Password"
+                    autoComplete="current-password"
+                    className="w-full bg-transparent text-white outline-none placeholder:text-white/65"
+                  />
 
-    <button
-      type="button"
-      onClick={() => setShowPassword(!showPassword)}
-      className="text-white/70 transition hover:text-sky-400"
-      aria-label={showPassword ? "Hide password" : "Show password"}
-    >
-      {showPassword ? <EyeOff size={22} /> : <Eye size={22} />}
-    </button>
-  </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="text-white/70 transition hover:text-sky-400"
+                    aria-label={
+                      showPassword ? "Hide password" : "Show password"
+                    }
+                  >
+                    {showPassword ? (
+                      <EyeOff size={22} />
+                    ) : (
+                      <Eye size={22} />
+                    )}
+                  </button>
+                </div>
 
-  {errors.password && (
-    <p className="mt-2 text-sm text-red-300">{errors.password}</p>
-  )}
-</div>
-
+                {errors.password && (
+                  <p className="mt-2 text-sm text-red-300">
+                    {errors.password}
+                  </p>
+                )}
+              </div>
 
               {/* Remember Me / Forgot Password */}
               <div className="flex flex-wrap items-center justify-between gap-3">

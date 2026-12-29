@@ -35,7 +35,7 @@ export default function BlogHero() {
             />
 
             <div className="absolute left-4 top-4 inline-flex items-center gap-2 rounded-full bg-sky-400 px-3 py-1.5 text-[11px] font-bold text-slate-950">
-              <Sparkles size={13} />
+         
               Featured Guide
             </div>
           </div>

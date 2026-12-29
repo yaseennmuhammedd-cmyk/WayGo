@@ -19,13 +19,6 @@ export default function ContactCTA() {
           </p>
         </div>
 
-        <Link
-          to="/register"
-          className="inline-flex shrink-0 items-center gap-3 rounded-full bg-[#38BDF8] px-7 py-3.5 text-sm font-bold text-[#071827] shadow-lg shadow-sky-400/25 transition hover:-translate-y-1 hover:bg-sky-300"
-        >
-          Explore Destinations
-          <ArrowRight size={18} />
-        </Link>
       </div>
     </section>
   );
