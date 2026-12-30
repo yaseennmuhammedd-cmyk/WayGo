@@ -1,45 +1,73 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
+import { UserCircle, LogOut } from "lucide-react";
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
+
+  const [currentUser, setCurrentUser] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem("waygoUser") || "null");
+    } catch {
+      return null;
+    }
+  });
+
   const navigate = useNavigate();
   const location = useLocation();
 
+  useEffect(() => {
+    const syncUser = () => {
+      try {
+        setCurrentUser(
+          JSON.parse(localStorage.getItem("waygoUser") || "null")
+        );
+      } catch {
+        setCurrentUser(null);
+      }
+    };
+
+    syncUser();
+
+    window.addEventListener("storage", syncUser);
+    window.addEventListener("waygoAuthChanged", syncUser);
+
+    return () => {
+      window.removeEventListener("storage", syncUser);
+      window.removeEventListener("waygoAuthChanged", syncUser);
+    };
+  }, [location.pathname]);
+
   const navLinks = [
-    // { name: "Home", href: "/", type: "route" },
-    { name: "About", href: "/about", type: "route" },
-    { name: "Trips", href: "/trips", type: "route",   },
-    { name: "Plan", href: "/subscription", type: "route" },
-    { name: "Blog", href: "/blog", type: "route" },
-    { name: "Contact Us", href: "/contact", type: "route" },
+    { name: "Home", href: "/" },
+    { name: "About", href: "/about" },
+    { name: "Destinations", href: "/trips" },
+    { name: "Plan", href: "/subscription" },
+    { name: "Blog", href: "/blog" },
+    { name: "Contact Us", href: "/contact" },
   ];
 
   const handleNavigation = (link) => {
     setMenuOpen(false);
+    navigate(link.href);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
-    if (link.type === "route") {
-      navigate(link.href);
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      return;
-    }
+  const handleLogout = () => {
+    localStorage.removeItem("waygoUser");
+    localStorage.removeItem("waygoRememberMe");
 
-    const sectionId = link.href.split("#")[1];
+    setCurrentUser(null);
+    setMenuOpen(false);
 
-    if (location.pathname !== "/") {
-      navigate("/", {
-        state: { scrollTo: sectionId },
-      });
-    } else {
-      document.getElementById(sectionId)?.scrollIntoView({
-        behavior: "smooth",
-      });
-    }
+    window.dispatchEvent(new Event("waygoAuthChanged"));
+
+    navigate("/", { replace: true });
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const isActive = (link) => {
-    if (link.type !== "route") return false;
-
     if (link.href === "/") {
       return location.pathname === "/";
     }
@@ -104,32 +132,39 @@ export default function Navbar() {
                     : "text-white/85 hover:text-sky-400"
                 }`}
               >
-                {link.badge && (
-                  <span className="absolute -top-5 left-1/2 -translate-x-1/2 rounded-full bg-sky-400 px-2.5 py-0.5 text-[10px] font-bold uppercase text-slate-950">
-                    {link.badge}
-                  </span>
-                )}
-
                 {link.name}
               </button>
             ))}
           </nav>
 
-          {/* LOGIN AND SIGN UP */}
-          <div className="hidden shrink-0 items-center gap-4 sm:flex">
-            <Link
-              to="/login"
-              className="rounded-full border border-white/30 px-6 py-3.5 text-base font-bold text-white transition hover:border-sky-400 hover:text-sky-400"
-            >
-              Login
-            </Link>
+          {/* DESKTOP AUTH BUTTONS */}
+          <div className="hidden shrink-0 items-center gap-3 sm:flex">
+            {currentUser ? (
+              <>
+                <Link
+                  to="/profile"
+                  className="inline-flex items-center gap-2 rounded-full border border-white/30 px-5 py-3 text-sm font-bold text-white transition hover:border-sky-400 hover:text-sky-400"
+                >
+                  <UserCircle size={19} />
+                  My Profile
+                </Link>
 
-            {/* <Link
-              to="/register"
-              className="rounded-full bg-sky-400 px-6 py-3.5 text-base font-bold text-slate-950 shadow-lg shadow-sky-400/20 transition-all hover:-translate-y-0.5 hover:bg-sky-300"
-            >
-              Sign Up 
-            </Link> */}
+                <button
+                  onClick={handleLogout}
+                  className="inline-flex items-center gap-2 rounded-full bg-sky-400 px-5 py-3 text-sm font-bold text-slate-950 transition hover:bg-sky-300"
+                >
+                  <LogOut size={17} />
+                  Logout
+                </button>
+              </>
+            ) : (
+              <Link
+                to="/login"
+                className="rounded-full border border-white/30 px-6 py-3.5 text-base font-bold text-white transition hover:border-sky-400 hover:text-sky-400"
+              >
+                Login
+              </Link>
+            )}
           </div>
 
           {/* MOBILE MENU BUTTON */}
@@ -161,32 +196,37 @@ export default function Navbar() {
                   }`}
                 >
                   {link.name}
-
-                  {link.badge && (
-                    <span className="ml-2 rounded-full bg-sky-400 px-2 py-0.5 text-[10px] font-bold text-slate-950">
-                      {link.badge}
-                    </span>
-                  )}
                 </button>
               ))}
 
-              {/* MOBILE LOGIN */}
-              <Link
-                to="/login"
-                onClick={() => setMenuOpen(false)}
-                className="mt-3 rounded-full border border-white/30 py-3.5 text-center text-base font-bold text-white transition hover:border-sky-400 hover:text-sky-400"
-              >
-                Login
-              </Link>
+              {currentUser ? (
+                <>
+                  <Link
+                    to="/profile"
+                    onClick={() => setMenuOpen(false)}
+                    className="mt-3 flex items-center justify-center gap-2 rounded-full border border-white/30 py-3.5 text-center font-bold text-white transition hover:border-sky-400 hover:text-sky-400"
+                  >
+                    <UserCircle size={18} />
+                    My Profile
+                  </Link>
 
-              {/* MOBILE SIGN UP */}
-              <Link
-                to="/register"
-                onClick={() => setMenuOpen(false)}
-                className="rounded-full bg-sky-400 py-3.5 text-center text-base font-bold text-slate-950 transition hover:bg-sky-300"
-              >
-                Create Account →
-              </Link>
+                  <button
+                    onClick={handleLogout}
+                    className="flex items-center justify-center gap-2 rounded-full bg-sky-400 py-3.5 font-bold text-slate-950 transition hover:bg-sky-300"
+                  >
+                    <LogOut size={18} />
+                    Logout
+                  </button>
+                </>
+              ) : (
+                <Link
+                  to="/login"
+                  onClick={() => setMenuOpen(false)}
+                  className="mt-3 rounded-full border border-white/30 py-3.5 text-center font-bold text-white transition hover:border-sky-400 hover:text-sky-400"
+                >
+                  Login
+                </Link>
+              )}
             </nav>
           </div>
         )}

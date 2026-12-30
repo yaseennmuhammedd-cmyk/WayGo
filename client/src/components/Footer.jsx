@@ -95,7 +95,7 @@ function Footer() {
 
               <li>
                 <Link to="/trips" className={linkClass("/trips")}>
-                  Trips
+                  Destinations
                 </Link>
               </li>
 

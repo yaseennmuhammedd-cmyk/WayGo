@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import emailjs from "@emailjs/browser";
 import {
@@ -14,251 +14,315 @@ import {
   ArrowUpRight,
 } from "lucide-react";
 
-import { sampleUsers, sampleTrips } from "../data/invitationData";
-
 function InviteMembers() {
   const navigate = useNavigate();
   const { tripId } = useParams();
 
-  const trip = sampleTrips.find(
-    (item) => item.id === Number(tripId)
-  );
-
-  const currentUserId = 1;
-  const [customUsers, setCustomUsers] = useState(() => {
-  try {
-    return JSON.parse(
-      localStorage.getItem("waygoCustomInviteUsers") || "[]"
-    );
-  } catch {
-    return [];
-  }
-});
-
-const [showAddUser, setShowAddUser] = useState(false);
-const [newUserName, setNewUserName] = useState("");
-const [newUserEmail, setNewUserEmail] = useState("");
-const [addUserError, setAddUserError] = useState("");
+  const [trip, setTrip] = useState(null);
+  const [currentUser, setCurrentUser] = useState(null);
+  const [registeredUsers, setRegisteredUsers] = useState([]);
+  const [selectedUsers, setSelectedUsers] = useState([]);
 
   const [search, setSearch] = useState("");
-  const [selectedUsers, setSelectedUsers] = useState([]);
   const [message, setMessage] = useState("");
-  const [success, setSuccess] = useState(false);
+
+  const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
-const [errorMessage, setErrorMessage] = useState("");
+  const [success, setSuccess] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+  const [emailWarning, setEmailWarning] = useState("");
+
+  useEffect(() => {
+    const user = JSON.parse(
+      localStorage.getItem("waygoUser") || "null"
+    );
+
+    const trips = JSON.parse(
+      localStorage.getItem("waygoCreatedTrips") || "[]"
+    );
+
+    const users = JSON.parse(
+      localStorage.getItem("waygoUsers") || "[]"
+    );
+
+    if (!user) {
+      navigate("/login");
+      return;
+    }
+
+    const foundTrip = trips.find(
+      (item) => String(item.id) === String(tripId)
+    );
+
+    if (!foundTrip) {
+      setLoading(false);
+      return;
+    }
+
+    const isOwner =
+      String(foundTrip.owner?.id) === String(user.id || user.email) ||
+      foundTrip.owner?.email?.toLowerCase() ===
+        user.email?.toLowerCase();
+
+    if (!isOwner) {
+      setLoading(false);
+      return;
+    }
+
+    setCurrentUser(user);
+    setTrip(foundTrip);
+    setRegisteredUsers(users);
+    setLoading(false);
+  }, [tripId, navigate]);
 
   const existingInvitations = JSON.parse(
     localStorage.getItem("waygoInvitations") || "[]"
   );
 
-  const alreadyInvited = existingInvitations
+  const alreadyInvitedEmails = existingInvitations
     .filter(
       (invitation) =>
-        invitation.tripId === Number(tripId) &&
-        invitation.status === "pending"
+        String(invitation.tripId) === String(tripId) &&
+        ["pending", "accepted"].includes(invitation.status)
     )
-    .map((invitation) => invitation.to.id);
+    .map((invitation) =>
+      invitation.to?.email?.toLowerCase()
+    );
 
- const allUsers = [...sampleUsers, ...customUsers];
+  const availableUsers = registeredUsers.filter((user) => {
+    const email = user.email?.toLowerCase() || "";
+    const name = user.name?.toLowerCase() || "";
+    const username = user.username?.toLowerCase() || "";
+    const searchValue = search.toLowerCase();
 
-const availableUsers = allUsers.filter((user) => {
-  const matches =
-    user.name.toLowerCase().includes(search.toLowerCase()) ||
-    user.email.toLowerCase().includes(search.toLowerCase()) ||
-    user.username.toLowerCase().includes(search.toLowerCase());
+    const isCurrentUser =
+      email === currentUser?.email?.toLowerCase() ||
+      String(user.id) === String(currentUser?.id);
 
-  return (
-    user.id !== currentUserId &&
-    !alreadyInvited.includes(user.id) &&
-    !selectedUsers.some((selected) => selected.id === user.id) &&
-    matches
-  );
-});
+    const isAlreadyInvited = alreadyInvitedEmails.includes(email);
 
-const handleAddUser = (e) => {
-  e.preventDefault();
-  setAddUserError("");
+    const isSelected = selectedUsers.some(
+      (selected) =>
+        String(selected.id || selected.email) ===
+        String(user.id || user.email)
+    );
 
-  const name = newUserName.trim();
-  const email = newUserEmail.trim().toLowerCase();
+    const matchesSearch =
+      name.includes(searchValue) ||
+      email.includes(searchValue) ||
+      username.includes(searchValue);
 
-  if (!name || !email) {
-    setAddUserError("Please enter both name and email.");
-    return;
-  }
-
-  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-  if (!emailPattern.test(email)) {
-    setAddUserError("Please enter a valid email address.");
-    return;
-  }
-
-  const emailExists = [...sampleUsers, ...customUsers].some(
-    (user) => user.email.toLowerCase() === email
-  );
-
-  if (emailExists) {
-    setAddUserError("This email address already exists.");
-    return;
-  }
-
-  const newUser = {
-    id: Date.now(),
-    name,
-    email,
-    username: `@${email.split("@")[0]}`,
-    avatar: `https://ui-avatars.com/api/?name=${encodeURIComponent(
-      name
-    )}&background=38BDF8&color=030712`,
-  };
-
-  const updatedUsers = [...customUsers, newUser];
-
-  setCustomUsers(updatedUsers);
-
-  localStorage.setItem(
-    "waygoCustomInviteUsers",
-    JSON.stringify(updatedUsers)
-  );
-
-  setNewUserName("");
-  setNewUserEmail("");
-  setShowAddUser(false);
-  setSearch("");
-  setSuccess(false);
-};
+    return (
+      !isCurrentUser &&
+      !isAlreadyInvited &&
+      !isSelected &&
+      matchesSearch
+    );
+  });
 
   const handleSelect = (user) => {
-    setSelectedUsers((prev) => [...prev, user]);
+    setSelectedUsers((previous) => [...previous, user]);
     setSuccess(false);
+    setErrorMessage("");
   };
 
   const handleRemove = (id) => {
-    setSelectedUsers((prev) =>
-      prev.filter((user) => user.id !== id)
+    setSelectedUsers((previous) =>
+      previous.filter(
+        (user) => String(user.id || user.email) !== String(id)
+      )
     );
   };
 
-  // Save invitations and open SMS app
   const handleSend = async () => {
-  if (!selectedUsers.length || sending) return;
+    if (!selectedUsers.length || sending) return;
 
-  setSending(true);
-  setSuccess(false);
-  setErrorMessage("");
+    setSending(true);
+    setSuccess(false);
+    setErrorMessage("");
+    setEmailWarning("");
 
-  const sender = sampleUsers.find(
-    (item) => item.id === currentUserId
-  );
+    const sender = {
+      id: currentUser.id || currentUser.email,
+      name: currentUser.name,
+      email: currentUser.email,
+      image: currentUser.image || "",
+    };
 
-  const sentInvitations = [];
+    const savedInvitations = JSON.parse(
+      localStorage.getItem("waygoInvitations") || "[]"
+    );
 
-  try {
-    for (const user of selectedUsers) {
-      await emailjs.send(
-        import.meta.env.VITE_EMAILJS_SERVICE_ID,
-        import.meta.env.VITE_EMAILJS_TEMPLATE_ID,
-        {
-          to_email: user.email,
-          to_name: user.name,
-          from_name: sender.name,
-          trip_name: trip.name,
+    const newInvitations = selectedUsers
+      .filter(
+        (user) =>
+          !savedInvitations.some(
+            (invitation) =>
+              String(invitation.tripId) === String(trip.id) &&
+              invitation.to?.email?.toLowerCase() ===
+                user.email?.toLowerCase() &&
+              ["pending", "accepted"].includes(invitation.status)
+          )
+      )
+      .map((user, index) => ({
+        id: Date.now() + index,
+        tripId: trip.id,
+        trip: {
+          id: trip.id,
+          name: trip.title,
+          title: trip.title,
           destination: trip.destination,
-          start_date: trip.startDate,
-          end_date: trip.endDate,
-          personal_message:
-            message.trim() || "Let's travel together!",
+          image: trip.image || "",
+          startDate: trip.startDate,
+          endDate: trip.endDate,
         },
-        {
-          publicKey: import.meta.env.VITE_EMAILJS_PUBLIC_KEY,
-        }
-      );
-
-      const invitation = {
-        id: Date.now() + user.id,
-        tripId: Number(tripId),
-        trip: trip.name,
         from: sender,
-        to: user,
-        message,
-        status: "sent",
+        to: {
+          id: user.id || user.email,
+          name: user.name,
+          email: user.email,
+          image: user.image || user.avatar || "",
+        },
+        message: message.trim() || "Let's travel together!",
+        status: "pending",
         createdAt: new Date().toISOString(),
-      };
+      }));
 
-      sentInvitations.push(invitation);
+    if (newInvitations.length === 0) {
+      setErrorMessage("These users have already been invited.");
+      setSending(false);
+      return;
+    }
 
-      // Save each successfully sent invitation
-      const saved = JSON.parse(
-        localStorage.getItem("waygoInvitations") || "[]"
-      );
+    localStorage.setItem(
+      "waygoInvitations",
+      JSON.stringify([...savedInvitations, ...newInvitations])
+    );
 
-      localStorage.setItem(
-        "waygoInvitations",
-        JSON.stringify([...saved, invitation])
-      );
+    window.dispatchEvent(new Event("waygoDataChanged"));
 
-      // EmailJS allows one send request per second
-      await new Promise((resolve) =>
-        setTimeout(resolve, 1100)
+    const serviceId = import.meta.env.VITE_EMAILJS_SERVICE_ID;
+    const templateId = import.meta.env.VITE_EMAILJS_TEMPLATE_ID;
+    const publicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY;
+
+    let emailFailed = false;
+
+    if (serviceId && templateId && publicKey) {
+      for (let index = 0; index < newInvitations.length; index++) {
+        const invitation = newInvitations[index];
+        const user = invitation.to;
+
+        try {
+          await emailjs.send(
+            serviceId,
+            templateId,
+            {
+              to_email: user.email,
+              to_name: user.name,
+              from_name: sender.name,
+              from_email: sender.email,
+              trip_name: trip.title,
+              destination: trip.destination,
+              start_date: trip.startDate,
+              end_date: trip.endDate,
+              personal_message:
+                message.trim() || "Let's travel together!",
+            },
+            {
+              publicKey,
+            }
+          );
+
+          if (index < newInvitations.length - 1) {
+            await new Promise((resolve) =>
+              setTimeout(resolve, 1100)
+            );
+          }
+        } catch (error) {
+          console.error("EmailJS error:", error);
+          emailFailed = true;
+        }
+      }
+    } else {
+      emailFailed = true;
+    }
+
+    setSending(false);
+    setSuccess(true);
+
+    if (emailFailed) {
+      setEmailWarning(
+        "Invitations have been saved in WAYGO, but some or all emails could not be sent. Check your EmailJS configuration."
       );
     }
 
-    setSuccess(true);
     setSelectedUsers([]);
     setMessage("");
     setSearch("");
+  };
 
-  } catch (error) {
-    console.error("Email sending error:", error);
-
-    setErrorMessage(
-      `${sentInvitations.length} of ${selectedUsers.length} invitations sent. Please check your EmailJS configuration and try again.`
-    );
-
-  } finally {
-    setSending(false);
-  }
-};
-
-  if (!trip) {
+  if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50">
+      <div className="flex min-h-screen items-center justify-center bg-[#F7FAFC]">
+        <p className="font-semibold text-slate-500">
+          Loading trip...
+        </p>
+      </div>
+    );
+  }
+
+  if (!trip || !currentUser) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-slate-50 px-5">
         <div className="text-center">
           <h2 className="mb-4 text-2xl font-bold text-slate-900">
             Trip Not Found
           </h2>
 
+          <p className="mb-5 text-sm text-slate-500">
+            This trip does not exist or you are not its creator.
+          </p>
+
           <button
-            onClick={() => navigate("/trips")}
+            onClick={() => navigate("/my-created-trips")}
             className="rounded-full bg-sky-400 px-6 py-3 font-bold text-slate-950"
           >
-            Back to Trips
+            Back to My Trips
           </button>
         </div>
       </div>
     );
   }
 
+  const memberCount =
+    trip.joinedMembers ??
+    (Array.isArray(trip.members)
+      ? trip.members.length
+      : Number(trip.members) || 1);
+
+  const maxMembers = Number(trip.maxMembers) || 1;
+
+  const availableSpots = Math.max(
+    0,
+    maxMembers - memberCount
+  );
+
   return (
     <div className="min-h-screen overflow-hidden bg-[#F7FAFC]">
-      {/* Background Decoration */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
         <div className="absolute -right-40 -top-40 h-[450px] w-[450px] rounded-full bg-sky-200/30 blur-[120px]" />
         <div className="absolute -bottom-40 -left-40 h-[400px] w-[400px] rounded-full bg-blue-100/40 blur-[120px]" />
       </div>
 
       <div className="relative mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-        {/* Back Button */}
         <button
-          onClick={() => navigate(-1)}
+          onClick={() => navigate("/my-created-trips")}
           className="mb-9 inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-600 shadow-sm transition hover:border-sky-300 hover:text-sky-500"
         >
           <ArrowLeft size={17} />
-          Back to Trips
+          Back to Created Trips
         </button>
 
-        {/* Heading */}
         <div className="mb-10">
           <div className="mb-4 flex items-center gap-2 text-sm font-bold uppercase tracking-[0.2em] text-sky-500">
             Travel Together
@@ -278,17 +342,19 @@ const handleAddUser = (e) => {
           </p>
         </div>
 
-        {/* Main Layout */}
         <div className="grid items-start gap-8 lg:grid-cols-[0.85fr_1.15fr]">
-          {/* Left: Trip Card */}
           <div className="space-y-6">
             <div className="overflow-hidden rounded-[28px] border border-slate-200/80 bg-white shadow-xl shadow-slate-200/40">
               <div className="relative h-72 overflow-hidden">
-                <img
-                  src={trip.image}
-                  alt={trip.name}
-                  className="h-full w-full object-cover transition duration-700 hover:scale-105"
-                />
+                {trip.image ? (
+                  <img
+                    src={trip.image}
+                    alt={trip.title}
+                    className="h-full w-full object-cover transition duration-700 hover:scale-105"
+                  />
+                ) : (
+                  <div className="h-full w-full bg-sky-100" />
+                )}
 
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
 
@@ -303,7 +369,7 @@ const handleAddUser = (e) => {
                   </p>
 
                   <h2 className="text-3xl font-black text-white">
-                    {trip.name}
+                    {trip.title}
                   </h2>
                 </div>
               </div>
@@ -321,13 +387,14 @@ const handleAddUser = (e) => {
                     </p>
 
                     <p className="mt-1 text-sm font-bold text-slate-800">
-                      {new Date(
-                        trip.startDate
-                      ).toLocaleDateString("en-IN", {
-                        day: "numeric",
-                        month: "short",
-                        year: "numeric",
-                      })}
+                      {new Date(trip.startDate).toLocaleDateString(
+                        "en-IN",
+                        {
+                          day: "numeric",
+                          month: "short",
+                          year: "numeric",
+                        }
+                      )}
                     </p>
                   </div>
 
@@ -342,7 +409,7 @@ const handleAddUser = (e) => {
                     </p>
 
                     <p className="mt-1 text-sm font-bold text-slate-800">
-                      {trip.members}/{trip.maxMembers} People
+                      {memberCount}/{maxMembers} People
                     </p>
                   </div>
                 </div>
@@ -354,11 +421,7 @@ const handleAddUser = (e) => {
                     </span>
 
                     <span className="font-bold text-sky-500">
-                      {Math.max(
-                        0,
-                        trip.maxMembers - trip.members
-                      )}{" "}
-                      Spots
+                      {availableSpots} Spots
                     </span>
                   </div>
 
@@ -368,7 +431,7 @@ const handleAddUser = (e) => {
                       style={{
                         width: `${Math.min(
                           100,
-                          (trip.members / trip.maxMembers) * 100
+                          (memberCount / maxMembers) * 100
                         )}%`,
                       }}
                     />
@@ -377,7 +440,6 @@ const handleAddUser = (e) => {
               </div>
             </div>
 
-            {/* Small Info Card */}
             <div className="rounded-[24px] border border-sky-100 bg-sky-50/70 p-6">
               <div className="flex gap-4">
                 <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white text-sky-500 shadow-sm">
@@ -398,90 +460,23 @@ const handleAddUser = (e) => {
             </div>
           </div>
 
-          {/* Right: Invitation Form */}
           <div className="rounded-[28px] border border-slate-200/80 bg-white p-6 shadow-xl shadow-slate-200/40 sm:p-8">
-            <div className="mb-7 flex items-start justify-between gap-4">
-              <div>
-                <span className="text-xs font-bold uppercase tracking-[0.18em] text-sky-500">
-                  INVITATION FORM
-                </span>
+            <div className="mb-7">
+              <span className="text-xs font-bold uppercase tracking-[0.18em] text-sky-500">
+                INVITATION FORM
+              </span>
 
-                <h2 className="mt-2 text-2xl font-black text-slate-900">
-                  Invite your friends
-                </h2>
+              <h2 className="mt-2 text-2xl font-black text-slate-900">
+                Invite your friends
+              </h2>
 
-                <p className="mt-2 text-sm text-slate-500">
-                  Find your friends and add them to your trip.
-                </p>
-              </div>
-<button
-  type="button"
-  onClick={() => {
-    setShowAddUser(!showAddUser);
-    setAddUserError("");
-  }}
-  title="Add a new user"
-  className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-sky-50 text-sky-500 transition hover:bg-sky-400 hover:text-slate-950"
->
-  <UserPlus size={23} />
-</button>
+              <p className="mt-2 text-sm text-slate-500">
+                Find registered WAYGO users and add them to your trip.
+              </p>
             </div>
-            {showAddUser && (
-  <form
-    onSubmit={handleAddUser}
-    className="mb-6 rounded-2xl border border-sky-100 bg-sky-50/60 p-5"
-  >
-    <div className="mb-4 flex items-center justify-between">
-      <h3 className="font-bold text-slate-900">
-        Add a new person
-      </h3>
 
-      <button
-        type="button"
-        onClick={() => setShowAddUser(false)}
-        className="text-slate-400 transition hover:text-red-500"
-      >
-        <X size={19} />
-      </button>
-    </div>
-
-    <div className="space-y-3">
-      <input
-        type="text"
-        value={newUserName}
-        onChange={(e) => setNewUserName(e.target.value)}
-        placeholder="Enter person's name"
-        className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-sky-400 focus:ring-4 focus:ring-sky-100"
-      />
-
-      <input
-        type="email"
-        value={newUserEmail}
-        onChange={(e) => setNewUserEmail(e.target.value)}
-        placeholder="Enter email address"
-        className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-sky-400 focus:ring-4 focus:ring-sky-100"
-      />
-
-      {addUserError && (
-        <p className="text-sm font-medium text-red-500">
-          {addUserError}
-        </p>
-      )}
-
-      <button
-        type="submit"
-        className="flex w-full items-center justify-center gap-2 rounded-xl bg-sky-400 px-4 py-3 text-sm font-bold text-slate-950 transition hover:bg-sky-300"
-      >
-        <UserPlus size={17} />
-        Add User
-      </button>
-    </div>
-  </form>
-)}
-
-            {/* Search */}
             <label className="mb-3 block text-sm font-bold text-slate-800">
-              Search people
+              Search registered users
             </label>
 
             <div className="relative">
@@ -494,16 +489,15 @@ const handleAddUser = (e) => {
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Enter name, username or email..."
+                placeholder="Enter name or email..."
                 className="w-full rounded-2xl border border-slate-200 bg-slate-50 py-4 pl-12 pr-4 text-sm outline-none transition focus:border-sky-400 focus:bg-white focus:ring-4 focus:ring-sky-100"
               />
             </div>
 
-            {/* User List */}
             <div className="mt-5 space-y-2">
               <div className="mb-3 flex items-center justify-between">
                 <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                  Suggested people
+                  Registered people
                 </p>
 
                 <span className="text-xs text-slate-400">
@@ -514,15 +508,21 @@ const handleAddUser = (e) => {
               {availableUsers.length > 0 ? (
                 availableUsers.map((user) => (
                   <div
-                    key={user.id}
+                    key={user.id || user.email}
                     className="flex items-center justify-between gap-3 rounded-2xl border border-transparent p-3 transition hover:border-sky-100 hover:bg-sky-50/60"
                   >
                     <div className="flex min-w-0 items-center gap-3">
-                      <img
-                        src={user.avatar}
-                        alt={user.name}
-                        className="h-12 w-12 rounded-full border-2 border-white object-cover shadow-sm"
-                      />
+                      {user.image || user.avatar ? (
+                        <img
+                          src={user.image || user.avatar}
+                          alt={user.name}
+                          className="h-12 w-12 rounded-full border-2 border-white object-cover shadow-sm"
+                        />
+                      ) : (
+                        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-sky-100 font-bold text-sky-600">
+                          {user.name?.charAt(0).toUpperCase()}
+                        </div>
+                      )}
 
                       <div className="min-w-0">
                         <h3 className="truncate text-sm font-bold text-slate-800">
@@ -552,13 +552,18 @@ const handleAddUser = (e) => {
                   />
 
                   <p className="text-sm font-semibold text-slate-500">
-                    No people found
+                    {registeredUsers.length === 0
+                      ? "No registered users found."
+                      : "No available users found."}
+                  </p>
+
+                  <p className="mt-1 text-xs text-slate-400">
+                    Users must register before they can receive invitations.
                   </p>
                 </div>
               )}
             </div>
 
-            {/* Selected Friends */}
             {selectedUsers.length > 0 && (
               <div className="mt-7 border-t border-slate-100 pt-6">
                 <div className="mb-4 flex items-center justify-between">
@@ -574,21 +579,30 @@ const handleAddUser = (e) => {
                 <div className="flex flex-wrap gap-2">
                   {selectedUsers.map((user) => (
                     <div
-                      key={user.id}
+                      key={user.id || user.email}
                       className="flex items-center gap-2 rounded-full border border-sky-100 bg-sky-50 py-1.5 pl-2 pr-3"
                     >
-                      <img
-                        src={user.avatar}
-                        alt={user.name}
-                        className="h-7 w-7 rounded-full object-cover"
-                      />
+                      {user.image || user.avatar ? (
+                        <img
+                          src={user.image || user.avatar}
+                          alt={user.name}
+                          className="h-7 w-7 rounded-full object-cover"
+                        />
+                      ) : (
+                        <div className="flex h-7 w-7 items-center justify-center rounded-full bg-sky-200 text-xs font-bold text-sky-700">
+                          {user.name?.charAt(0).toUpperCase()}
+                        </div>
+                      )}
 
                       <span className="text-xs font-bold text-slate-700">
                         {user.name}
                       </span>
 
                       <button
-                        onClick={() => handleRemove(user.id)}
+                        type="button"
+                        onClick={() =>
+                          handleRemove(user.id || user.email)
+                        }
                         className="ml-1 text-slate-400 hover:text-red-500"
                       >
                         <X size={14} />
@@ -599,7 +613,6 @@ const handleAddUser = (e) => {
               </div>
             )}
 
-            {/* Personal Message */}
             <div className="mt-7 border-t border-slate-100 pt-6">
               <label className="mb-3 block text-sm font-bold text-slate-800">
                 Personal message
@@ -617,47 +630,55 @@ const handleAddUser = (e) => {
               />
             </div>
 
-            {/* Success */}
-          {success && (
-  <div className="mt-5 flex items-center gap-3 rounded-2xl border border-green-200 bg-green-50 p-4 text-sm font-semibold text-green-700">
-    <CheckCircle2 size={20} />
-    Invitation emails sent successfully!
-  </div>
-)}
+            {success && (
+              <div className="mt-5 flex items-start gap-3 rounded-2xl border border-green-200 bg-green-50 p-4 text-sm font-semibold text-green-700">
+                <CheckCircle2 size={20} className="shrink-0" />
+                <span>
+                  Invitations saved successfully! Your selected friends
+                  can now see them in My Invitations.
+                </span>
+              </div>
+            )}
 
-{errorMessage && (
-  <div className="mt-5 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm font-semibold text-red-600">
-    {errorMessage}
-  </div>
-)}
+            {emailWarning && (
+              <div className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-700">
+                {emailWarning}
+              </div>
+            )}
 
-            {/* Send Button */}
+            {errorMessage && (
+              <div className="mt-5 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm font-semibold text-red-600">
+                {errorMessage}
+              </div>
+            )}
+
             <div className="mt-7">
               <button
-  onClick={handleSend}
-  disabled={selectedUsers.length === 0 || sending}
-  className="group flex w-full items-center justify-center gap-3 rounded-2xl bg-sky-400 px-6 py-4 font-bold text-slate-950 shadow-lg shadow-sky-200/50 transition hover:-translate-y-0.5 hover:bg-sky-300 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0"
->
-  <Send size={19} />
+                onClick={handleSend}
+                disabled={selectedUsers.length === 0 || sending}
+                className="group flex w-full items-center justify-center gap-3 rounded-2xl bg-sky-400 px-6 py-4 font-bold text-slate-950 shadow-lg shadow-sky-200/50 transition hover:-translate-y-0.5 hover:bg-sky-300 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:translate-y-0"
+              >
+                <Send size={19} />
 
-  {sending ? "Sending Invitations..." : "Send Invitations"}
+                {sending
+                  ? "Sending Invitations..."
+                  : "Send Invitations"}
 
-  {!sending && (
-    <ArrowUpRight
-      size={18}
-      className="transition group-hover:translate-x-1 group-hover:-translate-y-1"
-    />
-  )}
-</button>
+                {!sending && (
+                  <ArrowUpRight
+                    size={18}
+                    className="transition group-hover:translate-x-1 group-hover:-translate-y-1"
+                  />
+                )}
+              </button>
 
-             <p className="mt-4 text-center text-xs leading-5 text-slate-400">
-  Invitation emails will be delivered to your selected friends.
-</p>
+              <p className="mt-4 text-center text-xs leading-5 text-slate-400">
+                Invitations will appear in the selected users' WAYGO inbox.
+              </p>
             </div>
           </div>
         </div>
 
-        {/* Bottom Note */}
         <div className="mt-10 flex flex-wrap items-center justify-center gap-2 pb-5 text-sm text-slate-400">
           <Send size={15} />
           <span>

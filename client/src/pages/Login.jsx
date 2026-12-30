@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
@@ -11,7 +10,6 @@ import {
   Globe2,
   Users,
   Mountain,
-  Sparkles,
 } from "lucide-react";
 
 import heroImage from "../assets/tourist-taking-photos-nature-landscape-using-his-smartphone.jpg";
@@ -41,6 +39,7 @@ export default function Login() {
     setErrors((prev) => ({
       ...prev,
       [name]: "",
+      general: "",
     }));
   };
 
@@ -49,14 +48,14 @@ export default function Login() {
 
     if (!formData.email.trim()) {
       newErrors.email = "Email address is required";
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+    } else if (
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)
+    ) {
       newErrors.email = "Please enter a valid email address";
     }
 
     if (!formData.password) {
       newErrors.password = "Password is required";
-    } else if (formData.password.length < 8) {
-      newErrors.password = "Password must contain at least 8 characters";
     }
 
     setErrors(newErrors);
@@ -71,15 +70,75 @@ export default function Login() {
 
     setLoading(true);
 
-    console.log({
-      ...formData,
-      rememberMe,
-    });
-
     setTimeout(() => {
-      setLoading(false);
-      alert("Login form validated successfully!");
-    }, 700);
+      try {
+        const users = JSON.parse(
+          localStorage.getItem("waygoUsers") || "[]"
+        );
+
+        const existingUser = users.find(
+          (user) =>
+            user.email?.toLowerCase() ===
+            formData.email.trim().toLowerCase()
+        );
+
+        if (!existingUser) {
+          setErrors({
+            general: "Account not found. Please register first.",
+          });
+
+          setLoading(false);
+          return;
+        }
+
+        if (existingUser.password !== formData.password) {
+          setErrors({
+            general: "Incorrect password. Please try again.",
+          });
+
+          setLoading(false);
+          return;
+        }
+
+        // Save all registered details without password
+        const loggedInUser = {
+          ...existingUser,
+          password: undefined,
+          avatar:
+            existingUser.avatar || existingUser.image || "",
+          image:
+            existingUser.image || existingUser.avatar || "",
+          dob: existingUser.dob || "",
+          gender: existingUser.gender || "",
+          address: existingUser.address || "",
+          bio: existingUser.bio || "",
+        };
+
+        localStorage.setItem(
+          "waygoUser",
+          JSON.stringify(loggedInUser)
+        );
+
+        localStorage.setItem(
+          "waygoRememberMe",
+          JSON.stringify(rememberMe)
+        );
+
+        window.dispatchEvent(new Event("waygoAuthChanged"));
+
+        setLoading(false);
+
+        navigate("/", { replace: true });
+      } catch (error) {
+        console.error("Login error:", error);
+
+        setErrors({
+          general: "Something went wrong. Please try again.",
+        });
+
+        setLoading(false);
+      }
+    }, 500);
   };
 
   return (
@@ -122,7 +181,6 @@ export default function Login() {
         {/* Left Content */}
         <section className="flex flex-col justify-center text-white">
           <div className="mb-5 flex w-fit items-center gap-2 rounded-full border border-sky-300/40 bg-sky-400/15 px-4 py-2 text-sm font-medium text-sky-200 backdrop-blur-md">
-      
             Your journey starts here
           </div>
 
@@ -169,8 +227,13 @@ export default function Login() {
                     <Icon size={25} />
                   </div>
 
-                  <p className="font-semibold text-white">{item.title}</p>
-                  <p className="text-sm text-white/75">{item.subtitle}</p>
+                  <p className="font-semibold text-white">
+                    {item.title}
+                  </p>
+
+                  <p className="text-sm text-white/75">
+                    {item.subtitle}
+                  </p>
                 </div>
               );
             })}
@@ -203,6 +266,12 @@ export default function Login() {
 
             {/* Login Form */}
             <form onSubmit={handleSubmit} className="space-y-6">
+              {errors.general && (
+                <div className="rounded-xl border border-red-400/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">
+                  {errors.general}
+                </div>
+              )}
+
               {/* Email */}
               <div>
                 <div
@@ -212,7 +281,10 @@ export default function Login() {
                       : "border-white/40 focus-within:border-sky-400"
                   } bg-transparent px-5 py-4 transition`}
                 >
-                  <Mail className="shrink-0 text-white/75" size={23} />
+                  <Mail
+                    className="shrink-0 text-white/75"
+                    size={23}
+                  />
 
                   <input
                     type="email"
@@ -285,7 +357,9 @@ export default function Login() {
                   <input
                     type="checkbox"
                     checked={rememberMe}
-                    onChange={(e) => setRememberMe(e.target.checked)}
+                    onChange={(e) =>
+                      setRememberMe(e.target.checked)
+                    }
                     className="h-4 w-4 cursor-pointer accent-sky-400"
                   />
                   Remember me
@@ -306,6 +380,7 @@ export default function Login() {
                 className="flex w-full items-center justify-center gap-3 rounded-full bg-sky-400 py-4 text-lg font-bold text-slate-950 shadow-lg shadow-sky-400/25 transition hover:-translate-y-1 hover:bg-sky-300 disabled:cursor-not-allowed disabled:opacity-70"
               >
                 {loading ? "Signing In..." : "Sign In"}
+
                 {!loading && <ArrowRight size={23} />}
               </button>
             </form>
@@ -313,7 +388,11 @@ export default function Login() {
             {/* Divider */}
             <div className="my-7 flex items-center gap-4">
               <div className="h-px flex-1 bg-white/40" />
-              <span className="text-sm font-medium text-white/75">or</span>
+
+              <span className="text-sm font-medium text-white/75">
+                or
+              </span>
+
               <div className="h-px flex-1 bg-white/40" />
             </div>
 

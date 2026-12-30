@@ -1,482 +1,590 @@
 import { useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
-import emailjs from "@emailjs/browser";
-
+import { useLocation, useNavigate, useParams, Link } from "react-router-dom";
 import {
   ArrowLeft,
   MapPin,
   CalendarDays,
   Clock,
-  Wallet,
   Users,
-  Send,
-  CheckCircle2,
-  MessageSquare,
+  Wallet,
+  Clock3,
   ShieldCheck,
   Sparkles,
-  UserRound,
+  Send,
 } from "lucide-react";
 
-const tripsData = {
-  1: {
+import Navbar from "../components/Navbar";
+import Footer from "../components/Footer";
+
+const builtInTrips = [
+  {
     id: 1,
     title: "Himalayan Escape",
     destination: "Manali, Himachal Pradesh",
-    image:
-      "https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&w=1400&q=85",
-    startDate: "January 15, 2027",
+    image: "https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?w=900",
+    date: "Jan 15 – Jan 20, 2027",
+    startDate: "2027-01-15",
+    endDate: "2027-01-20",
     duration: "6 Days",
-    budget: "₹8,500",
-    totalMembers: 8,
+    members: "4/8",
     joinedMembers: 4,
+    maxMembers: 8,
+    price: "₹8,500",
+    budget: 8500,
     category: "Adventure",
+    status: "Almost Full",
     description:
-      "Join us for an unforgettable Himalayan adventure! Explore beautiful mountain landscapes, enjoy local experiences, discover hidden places, and make memories with fellow travelers.",
-    owner: {
-      id: 1,
-      name: "Rahul Sharma",
-      email: "rahul@gmail.com",
-      image: "https://i.pravatar.cc/150?img=12",
-    },
-    members: [
-      { name: "Rahul Sharma", image: "https://i.pravatar.cc/150?img=12" },
-      { name: "Ananya", image: "https://i.pravatar.cc/150?img=47" },
-      { name: "Arjun", image: "https://i.pravatar.cc/150?img=13" },
-      { name: "Priya", image: "https://i.pravatar.cc/150?img=44" },
-    ],
+      "Experience the beauty of the Himalayas, explore scenic mountain valleys, enjoy local culture, and make unforgettable memories with fellow travellers.",
   },
-
-  2: {
+  {
     id: 2,
     title: "Beachside Getaway",
     destination: "Goa, India",
-    image:
-      "https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?auto=format&fit=crop&w=1400&q=85",
-    startDate: "February 10, 2027",
+    image: "https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?w=900",
+    date: "Feb 05 – Feb 09, 2027",
+    startDate: "2027-02-05",
+    endDate: "2027-02-09",
     duration: "5 Days",
-    budget: "₹7,000",
-    totalMembers: 10,
-    joinedMembers: 6,
-    category: "Beach",
+    members: "3/10",
+    joinedMembers: 3,
+    maxMembers: 10,
+    price: "₹6,999",
+    budget: 6999,
+    category: "Relaxation",
+    status: "Open",
     description:
-      "Experience a relaxing beach getaway with beautiful sunsets, exciting water activities, local food, and great company.",
-    owner: {
-      id: 3,
-      name: "Akhil Kumar",
-      email: "akhil@gmail.com",
-      image: "https://i.pravatar.cc/150?img=11",
-    },
-    members: [
-      { name: "Akhil Kumar", image: "https://i.pravatar.cc/150?img=11" },
-      { name: "Meera", image: "https://i.pravatar.cc/150?img=45" },
-      { name: "Vishnu", image: "https://i.pravatar.cc/150?img=14" },
-      { name: "Sara", image: "https://i.pravatar.cc/150?img=48" },
-      { name: "Nikhil", image: "https://i.pravatar.cc/150?img=15" },
-      { name: "Diya", image: "https://i.pravatar.cc/150?img=46" },
-    ],
+      "Enjoy beautiful beaches, sunset views, exciting activities, local food, and a relaxing group getaway in Goa.",
   },
+  {
+    id: 3,
+    title: "Royal Rajasthan Tour",
+    destination: "Jaipur & Udaipur",
+    image: "https://images.unsplash.com/photo-1599661046827-dacff0c0f09a?w=900",
+    date: "Feb 18 – Feb 24, 2027",
+    startDate: "2027-02-18",
+    endDate: "2027-02-24",
+    duration: "7 Days",
+    members: "6/8",
+    joinedMembers: 6,
+    maxMembers: 8,
+    price: "₹11,500",
+    budget: 11500,
+    category: "Heritage",
+    status: "Almost Full",
+    description:
+      "Discover Rajasthan's royal heritage, magnificent forts, beautiful palaces, traditional markets, and colourful culture.",
+  },
+];
+
+const getStorage = (key, fallback = []) => {
+  try {
+    const value = JSON.parse(localStorage.getItem(key) || "null");
+    return value ?? fallback;
+  } catch {
+    return fallback;
+  }
 };
 
-function JoinTripRequest() {
-  const { tripId } = useParams();
+const getMemberId = (member) => {
+  if (!member) return "";
+
+  if (typeof member === "string" || typeof member === "number") {
+    return String(member);
+  }
+
+  return String(
+    member.id ||
+      member._id ||
+      member.email ||
+      ""
+  );
+};
+
+const getOwnerId = (trip) => {
+  if (!trip) return "";
+
+  return getMemberId(
+    trip.owner ||
+      trip.createdBy ||
+      trip.ownerId ||
+      trip.createdById ||
+      trip.userId
+  );
+};
+
+const getCurrentUser = () => {
+  try {
+    return JSON.parse(localStorage.getItem("waygoUser") || "null");
+  } catch {
+    return null;
+  }
+};
+
+const formatDate = (value) => {
+  if (!value) return "Not specified";
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) return value;
+
+  return date.toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+};
+
+export default function JoinTripRequest() {
   const navigate = useNavigate();
-
-  const trip = tripsData[tripId] || tripsData[1];
-
-  // Demo logged-in user
-  // Replace these values with AuthContext user data later.
-  const currentUser = {
-    id: 2,
-    name: "Current User",
-    email: "currentuser@gmail.com",
-  };
+  const location = useLocation();
+  const { tripId } = useParams();
 
   const [message, setMessage] = useState("");
-  const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
-  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const availableSlots = trip.totalMembers - trip.joinedMembers;
+  const createdTrips = getStorage("waygoCreatedTrips", []);
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setError("");
+  const trip =
+    createdTrips.find(
+      (item) =>
+        String(item.id || item._id) === String(tripId)
+    ) ||
+    location.state?.trip ||
+    builtInTrips.find(
+      (item) => String(item.id) === String(tripId)
+    );
 
-    if (!message.trim()) {
-      setError("Please write a message to the trip organizer.");
+  const actualTripId = String(trip?.id || trip?._id || tripId);
+
+  const currentUser = getCurrentUser();
+  const currentUserId = getMemberId(currentUser);
+  const ownerId = getOwnerId(trip);
+
+  const isOwner =
+    Boolean(currentUserId && ownerId) &&
+    currentUserId === ownerId;
+
+  const isAlreadyMember =
+    Boolean(
+      currentUserId &&
+        Array.isArray(trip?.members) &&
+        trip.members.some(
+          (member) => getMemberId(member) === currentUserId
+        )
+    );
+
+  const handleSubmitRequest = () => {
+    const user = getCurrentUser();
+
+    if (!user) {
+      navigate("/login", {
+        state: {
+          from: location.pathname,
+        },
+      });
       return;
     }
 
-    if (!currentUser.email) {
-      setError("Please log in before requesting to join a trip.");
+    if (!trip) {
+      alert("This trip could not be found.");
+      navigate("/trips");
       return;
     }
 
-    if (!trip.owner.email) {
-      setError("Trip creator email is unavailable.");
+    if (isOwner) {
+      alert("You cannot send a join request to your own trip.");
+      navigate("/trips");
       return;
     }
 
-    if (availableSlots <= 0) {
-      setError("Sorry, this trip is already full.");
+    if (isAlreadyMember) {
+      alert("You are already a member of this trip.");
+      navigate("/trips");
       return;
     }
 
-    if (String(currentUser.id) === String(trip.owner.id)) {
-      setError("You cannot request to join your own trip.");
+    if (!user.email) {
+      alert("Please log in again before submitting a request.");
       return;
     }
 
     setLoading(true);
 
-    const existingRequests = JSON.parse(
-      localStorage.getItem("waygoJoinRequests") || "[]"
-    );
-
-    const alreadyRequested = existingRequests.some(
-      (request) =>
-        String(request.tripId) === String(trip.id) &&
-        String(request.from.id) === String(currentUser.id) &&
-        request.status === "pending"
-    );
-
-    if (alreadyRequested) {
-      setError("You have already requested to join this trip.");
-      setLoading(false);
-      return;
-    }
-
-    const newRequest = {
-      id: Date.now(),
-      tripId: trip.id,
-      trip: {
-        name: trip.title,
-        destination: trip.destination,
-        image: trip.image,
-      },
-      from: currentUser,
-      to: trip.owner,
-      message: message.trim(),
-      status: "pending",
-      createdAt: new Date().toISOString(),
-    };
-
     try {
-      // Send email to the trip creator
-      await emailjs.send(
-        import.meta.env.VITE_EMAILJS_SERVICE_ID,
-        import.meta.env.VITE_EMAILJS_JOIN_REQUEST_TEMPLATE_ID,
-        {
-          to_email: trip.owner.email,
-          to_name: trip.owner.name,
-          requester_name: currentUser.name,
-          requester_email: currentUser.email,
-          trip_name: trip.title,
-          destination: trip.destination,
-          start_date: trip.startDate,
-          duration: trip.duration,
-          budget: trip.budget,
-          message: message.trim(),
-        },
-        import.meta.env.VITE_EMAILJS_PUBLIC_KEY
+      const requests = getStorage("waygoJoinRequests", []);
+
+      const existingRequest = requests.find(
+        (request) =>
+          String(request.tripId) === actualTripId &&
+          (
+            String(request.from?.id) === currentUserId ||
+            request.from?.email?.toLowerCase() ===
+              user.email.toLowerCase()
+          )
       );
 
-      // Save request after successful email
+      if (
+        existingRequest &&
+        ["pending", "accepted"].includes(existingRequest.status)
+      ) {
+        if (existingRequest.status === "accepted") {
+          alert("Your request for this trip has already been approved.");
+        } else {
+          alert("You already have a pending request for this trip.");
+        }
+
+        setLoading(false);
+        return;
+      }
+
+      const newRequest = {
+        id: Date.now(),
+        tripId: actualTripId,
+
+        trip: {
+          id: actualTripId,
+          title: trip.title || trip.name || "Group Trip",
+          destination: trip.destination || trip.location || "",
+          image: trip.image || "",
+          startDate: trip.startDate || trip.date || "",
+          endDate: trip.endDate || "",
+          duration: trip.duration || "",
+          budget: trip.budget || trip.price || 0,
+          maxMembers: trip.maxMembers || 0,
+          joinedMembers: trip.joinedMembers || 0,
+          category: trip.category || "Travel",
+        },
+
+        from: {
+          id: user.id || user._id || user.email,
+          name: user.name || user.fullName || "WAYGO Traveller",
+          email: user.email,
+          image: user.image || user.avatar || "",
+        },
+
+        to: {
+          id: ownerId || "waygo-admin",
+          name: "Trip Creator",
+          email: trip.owner?.email || trip.createdBy?.email || "",
+        },
+
+        message: message.trim(),
+        status: "pending",
+        featuredTrip: false,
+        createdAt: new Date().toISOString(),
+      };
+
+      const updatedRequests = existingRequest
+        ? requests.map((request) =>
+            request.id === existingRequest.id
+              ? newRequest
+              : request
+          )
+        : [...requests, newRequest];
+
       localStorage.setItem(
         "waygoJoinRequests",
-        JSON.stringify([...existingRequests, newRequest])
+        JSON.stringify(updatedRequests)
       );
+
+      window.dispatchEvent(new Event("waygoDataChanged"));
 
       setSubmitted(true);
-    } catch (err) {
-      console.error("EmailJS Error:", err);
-
-      setError(
-        "Unable to send your request. Please check your email configuration and try again."
-      );
+    } catch (error) {
+      console.error("Join request error:", error);
+      alert("Unable to submit your request. Please try again.");
     } finally {
       setLoading(false);
     }
   };
 
-  return (
-    <main className="min-h-screen bg-[#F4F7FB] px-4 py-8 text-slate-900 sm:px-6 lg:px-8">
-      <div className="mx-auto w-full max-w-6xl">
+  if (!trip) {
+    return (
+      <>
+        <Navbar />
 
-        {/* Back Button */}
-        <button
-          onClick={() => navigate(-1)}
-          className="mb-8 inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-600 shadow-sm transition hover:border-sky-300 hover:text-sky-600"
-        >
-          <ArrowLeft size={17} />
-          Back
-        </button>
+        <main className="flex min-h-[70vh] flex-col items-center justify-center px-4 text-center">
+          <h2 className="text-2xl font-bold text-slate-800">
+            Trip not found
+          </h2>
 
-        {/* Page Heading */}
-        <div className="mb-8">
-          <span className="inline-flex items-center gap-2 rounded-full bg-sky-100 px-4 py-2 text-sm font-semibold text-sky-700">
-            
-            Explore Together
-          </span>
-
-          <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
-            Request to Join Trip
-          </h1>
-
-          <p className="mt-2 max-w-xl text-sm leading-6 text-slate-500 sm:text-base">
-            Found a trip you love? Send a request to the organizer and become
-            part of the adventure.
+          <p className="mt-2 text-sm text-slate-500">
+            This trip may have been removed or is no longer available.
           </p>
-        </div>
 
-        <div className="grid items-start gap-7 lg:grid-cols-[1.15fr_0.85fr]">
+          <Link
+            to="/trips"
+            className="mt-5 rounded-full bg-sky-400 px-6 py-3 font-bold text-slate-900 transition hover:bg-sky-500"
+          >
+            Explore Trips
+          </Link>
+        </main>
 
-          {/* Trip Details */}
-          <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
-            <div className="relative h-64 sm:h-80">
-              <img
-                src={trip.image}
-                alt={trip.title}
-                className="h-full w-full object-cover"
-              />
+        <Footer />
+      </>
+    );
+  }
 
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+  const travelDates =
+    trip.date ||
+    (trip.startDate
+      ? `${formatDate(trip.startDate)} – ${formatDate(trip.endDate)}`
+      : "Not specified");
 
-              <span className="absolute left-5 top-5 rounded-full bg-[#38BDF8] px-4 py-2 text-xs font-bold text-white">
-                {trip.category}
-              </span>
+  const budget =
+    typeof trip.budget === "number"
+      ? `₹${trip.budget.toLocaleString("en-IN")}`
+      : trip.price || "Not specified";
 
-              <div className="absolute bottom-5 left-5 right-5 text-white">
-                <h2 className="text-3xl font-bold sm:text-4xl">
-                  {trip.title}
-                </h2>
+  const memberCount =
+    trip.members && typeof trip.members === "string"
+      ? trip.members
+      : `${trip.joinedMembers || trip.members?.length || 0} / ${
+          trip.maxMembers || "—"
+        } joined`;
 
-                <p className="mt-2 flex items-center gap-2 text-sm text-white/90">
-                  <MapPin size={17} />
-                  {trip.destination}
-                </p>
+  return (
+    <>
+      <Navbar />
+
+      <main className="min-h-screen bg-[#F4F7FB] px-4 py-10 sm:px-8 lg:px-16">
+        <div className="mx-auto max-w-6xl">
+          <button
+            onClick={() => navigate("/trips")}
+            className="mb-7 flex items-center gap-2 text-sm font-semibold text-slate-600 transition hover:text-sky-600"
+          >
+            <ArrowLeft size={18} />
+            Back to trips
+          </button>
+
+          <div className="mb-8">
+            <span className="inline-flex items-center gap-2 rounded-full bg-sky-100 px-4 py-2 text-xs font-bold uppercase tracking-wider text-sky-700">
+              <Sparkles size={14} />
+              Join a Group Adventure
+            </span>
+
+            <h1 className="mt-4 text-3xl font-extrabold text-[#111827] sm:text-4xl">
+              Request to Join
+            </h1>
+
+            <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-500">
+              Submit your request to join this trip. The trip creator will
+              review your request before confirming your membership.
+            </p>
+          </div>
+
+          <div className="grid gap-8 lg:grid-cols-[1.35fr_0.85fr]">
+            <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+              <div className="relative h-64 sm:h-80">
+                <img
+                  src={trip.image}
+                  alt={trip.destination || trip.title}
+                  className="h-full w-full object-cover"
+                />
+
+                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/10" />
+
+                <span className="absolute left-5 top-5 rounded-full bg-white px-4 py-2 text-xs font-bold text-slate-800">
+                  {trip.category || "Travel"}
+                </span>
+
+                <div className="absolute bottom-6 left-6 right-6">
+                  <h2 className="text-3xl font-extrabold text-white">
+                    {trip.title || trip.name}
+                  </h2>
+
+                  <p className="mt-2 flex items-center gap-2 text-sm text-white/90">
+                    <MapPin size={16} />
+                    {trip.destination || trip.location || "Destination"}
+                  </p>
+                </div>
               </div>
-            </div>
 
-            <div className="p-5 sm:p-7">
-              <h3 className="text-lg font-bold text-slate-900">
-                About this trip
-              </h3>
+              <div className="p-6 sm:p-8">
+                <h3 className="text-xl font-bold text-[#111827]">
+                  About this journey
+                </h3>
 
-              <p className="mt-3 text-sm leading-7 text-slate-500">
-                {trip.description}
-              </p>
+                <p className="mt-3 text-sm leading-7 text-slate-500">
+                  {trip.description ||
+                    "Join this exciting group trip and explore amazing places with fellow travellers."}
+                </p>
 
-              {/* Trip Information */}
-              <div className="mt-7 grid grid-cols-2 gap-4 sm:grid-cols-4">
-                {[
-                  {
-                    icon: CalendarDays,
-                    label: "Start Date",
-                    value: trip.startDate,
-                  },
-                  {
-                    icon: Clock,
-                    label: "Duration",
-                    value: trip.duration,
-                  },
-                  {
-                    icon: Wallet,
-                    label: "Budget",
-                    value: trip.budget,
-                  },
-                  {
-                    icon: Users,
-                    label: "Available",
-                    value: `${availableSlots} Slots`,
-                  },
-                ].map((item) => (
-                  <div
-                    key={item.label}
-                    className="rounded-2xl border border-slate-100 bg-[#F4F7FB] p-4"
-                  >
-                    <item.icon
-                      size={21}
-                      className="mb-3 text-[#38BDF8]"
-                    />
-
-                    <p className="text-xs text-slate-400">
-                      {item.label}
+                <div className="mt-7 grid grid-cols-2 gap-5">
+                  <div className="rounded-2xl bg-slate-50 p-4">
+                    <CalendarDays className="text-sky-500" size={21} />
+                    <p className="mt-3 text-xs text-slate-400">
+                      Travel Dates
                     </p>
-
                     <p className="mt-1 text-sm font-bold text-slate-800">
-                      {item.value}
+                      {travelDates}
                     </p>
                   </div>
-                ))}
+
+                  <div className="rounded-2xl bg-slate-50 p-4">
+                    <Clock className="text-sky-500" size={21} />
+                    <p className="mt-3 text-xs text-slate-400">
+                      Duration
+                    </p>
+                    <p className="mt-1 text-sm font-bold text-slate-800">
+                      {trip.duration || "Not specified"}
+                    </p>
+                  </div>
+
+                  <div className="rounded-2xl bg-slate-50 p-4">
+                    <Users className="text-sky-500" size={21} />
+                    <p className="mt-3 text-xs text-slate-400">
+                      Members
+                    </p>
+                    <p className="mt-1 text-sm font-bold text-slate-800">
+                      {memberCount}
+                    </p>
+                  </div>
+
+                  <div className="rounded-2xl bg-slate-50 p-4">
+                    <Wallet className="text-sky-500" size={21} />
+                    <p className="mt-3 text-xs text-slate-400">
+                      Estimated Budget
+                    </p>
+                    <p className="mt-1 text-sm font-bold text-slate-800">
+                      {budget}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <aside className="h-fit rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+              <div className="flex items-center gap-3">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-sky-100 text-sky-600">
+                  <Users size={24} />
+                </div>
+
+                <div>
+                  <h3 className="font-bold text-[#111827]">
+                    Join this trip
+                  </h3>
+                  <p className="text-xs text-slate-400">
+                    Creator approval required
+                  </p>
+                </div>
               </div>
 
-              {/* Trip Members */}
-              <div className="mt-8 border-t border-slate-100 pt-6">
-                <div className="mb-4 flex items-center justify-between">
-                  <h3 className="font-bold text-slate-900">
-                    Trip Members
-                  </h3>
+              <div className="mt-7 border-b border-slate-100 pb-6">
+                <p className="text-xs text-slate-400">
+                  Estimated cost per person
+                </p>
 
-                  <span className="rounded-full bg-sky-50 px-3 py-1.5 text-xs font-bold text-sky-700">
-                    {trip.joinedMembers}/{trip.totalMembers} Joined
+                <p className="mt-2 text-3xl font-extrabold text-[#111827]">
+                  {budget}
+                </p>
+              </div>
+
+              <div className="mt-6 rounded-2xl bg-sky-50 p-4">
+                <div className="flex items-center gap-2 text-sky-700">
+                  <ShieldCheck size={19} />
+                  <span className="text-sm font-bold">
+                    Creator Approval
                   </span>
                 </div>
 
-                <div className="flex flex-wrap gap-3">
-                  {trip.members.map((member, index) => (
-                    <div
-                      key={index}
-                      className="flex items-center gap-2 rounded-full border border-slate-200 bg-white py-1.5 pl-1.5 pr-3"
-                    >
-                      <img
-                        src={member.image}
-                        alt={member.name}
-                        className="h-8 w-8 rounded-full object-cover"
-                      />
+                <p className="mt-2 text-xs leading-6 text-slate-500">
+                  Your request will remain pending until the trip creator
+                  approves or rejects it. You will not be added to the trip
+                  immediately.
+                </p>
+              </div>
 
-                      <span className="text-xs font-medium text-slate-600">
-                        {member.name}
-                      </span>
-                    </div>
-                  ))}
+              {isOwner ? (
+                <div className="mt-7 rounded-2xl bg-amber-50 p-5 text-center">
+                  <ShieldCheck className="mx-auto text-amber-500" size={30} />
+                  <h3 className="mt-3 font-bold text-amber-800">
+                    Your Created Trip
+                  </h3>
+                  <p className="mt-2 text-xs leading-6 text-amber-700">
+                    You are the creator of this trip and cannot request to
+                    join it.
+                  </p>
+                  <button
+                    onClick={() => navigate("/trips")}
+                    className="mt-4 rounded-full bg-[#111827] px-5 py-3 text-sm font-bold text-white"
+                  >
+                    Back to Trips
+                  </button>
                 </div>
-              </div>
-            </div>
-          </section>
-
-          {/* Join Request Form */}
-          <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
-            <div className="mb-6">
-              <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-sky-100 text-sky-600">
-                <UserRound size={23} />
-              </div>
-
-              <h2 className="text-2xl font-bold text-slate-900">
-                Send Join Request
-              </h2>
-
-              <p className="mt-2 text-sm leading-6 text-slate-500">
-                Introduce yourself to the trip organizer and tell them why
-                you would like to join.
-              </p>
-            </div>
-
-            {/* Trip Organizer */}
-            <div className="mb-6 flex items-center gap-3 rounded-2xl border border-slate-200 bg-[#F4F7FB] p-4">
-              <img
-                src={trip.owner.image}
-                alt={trip.owner.name}
-                className="h-12 w-12 rounded-full object-cover"
-              />
-
-              <div>
-                <p className="text-xs text-slate-400">
-                  Trip organized by
-                </p>
-
-                <p className="font-bold text-slate-800">
-                  {trip.owner.name}
-                </p>
-
-                <p className="text-xs font-medium text-sky-600">
-                  Trip Organizer
-                </p>
-              </div>
-
-              <ShieldCheck
-                size={22}
-                className="ml-auto text-sky-500"
-              />
-            </div>
-
-            {submitted ? (
-              <div className="rounded-2xl border border-green-200 bg-green-50 p-6 text-center">
-                <CheckCircle2
-                  size={45}
-                  className="mx-auto mb-4 text-green-500"
-                />
-
-                <h3 className="text-xl font-bold text-green-700">
-                  Request Sent Successfully!
-                </h3>
-
-                <p className="mt-2 text-sm leading-6 text-slate-600">
-                  Your join request has been sent to {trip.owner.name}.
-                  The organizer can review your request and respond.
-                </p>
-
-                <button
-                  onClick={() => navigate("/dashboard")}
-                  className="mt-6 w-full rounded-xl bg-[#38BDF8] px-5 py-3 font-bold text-white transition hover:bg-sky-500"
-                >
-                  Back to Dashboard
-                </button>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit}>
-                <label className="mb-2 block text-sm font-semibold text-slate-700">
-                  Message to Organizer
-                </label>
-
-                <div className="relative">
-                  <MessageSquare
-                    size={18}
-                    className="absolute left-4 top-4 text-slate-400"
-                  />
+              ) : isAlreadyMember ? (
+                <div className="mt-7 rounded-2xl bg-emerald-50 p-5 text-center">
+                  <CheckCircle2 className="mx-auto text-emerald-500" size={30} />
+                  <h3 className="mt-3 font-bold text-emerald-800">
+                    Already a Member
+                  </h3>
+                  <p className="mt-2 text-xs leading-6 text-emerald-700">
+                    You are already a member of this trip.
+                  </p>
+                  <button
+                    onClick={() => navigate("/trips")}
+                    className="mt-4 rounded-full bg-[#111827] px-5 py-3 text-sm font-bold text-white"
+                  >
+                    Back to Trips
+                  </button>
+                </div>
+              ) : !submitted ? (
+                <>
+                  <label className="mt-7 block text-sm font-bold text-slate-700">
+                    Message to Creator
+                    <span className="ml-1 font-normal text-slate-400">
+                      (Optional)
+                    </span>
+                  </label>
 
                   <textarea
-                    rows="6"
                     value={message}
-                    onChange={(e) => setMessage(e.target.value)}
-                    placeholder="Hi! I would love to join this trip. I enjoy exploring new places and meeting fellow travelers..."
-                    className="w-full resize-none rounded-2xl border border-slate-200 bg-[#F4F7FB] py-4 pl-11 pr-4 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-[#38BDF8] focus:ring-2 focus:ring-sky-100"
-                  />
-                </div>
-
-                {error && (
-                  <p className="mt-3 text-sm font-medium text-red-500">
-                    {error}
-                  </p>
-                )}
-
-                <div className="mt-5 flex items-start gap-3 rounded-2xl border border-sky-100 bg-sky-50 p-4">
-                  <ShieldCheck
-                    size={19}
-                    className="mt-0.5 shrink-0 text-sky-600"
+                    onChange={(event) => setMessage(event.target.value)}
+                    rows="4"
+                    maxLength={500}
+                    placeholder="Tell the trip creator why you would like to join..."
+                    className="mt-3 w-full resize-none rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700 outline-none transition focus:border-sky-400 focus:ring-2 focus:ring-sky-100"
                   />
 
-                  <p className="text-xs leading-5 text-slate-600">
-                    Your request will be emailed to the trip organizer.
-                    You can join the trip once your request is accepted.
-                  </p>
+                  <button
+                    onClick={handleSubmitRequest}
+                    disabled={loading}
+                    className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-sky-400 px-5 py-4 text-sm font-extrabold text-[#071426] transition hover:bg-sky-500 disabled:opacity-60"
+                  >
+                    {loading ? "Submitting..." : "Submit Join Request"}
+                    {!loading && <Send size={17} />}
+                  </button>
+                </>
+              ) : (
+                <div className="mt-7">
+                  <div className="rounded-2xl bg-amber-50 p-5 text-center">
+                    <Clock3 className="mx-auto text-amber-500" size={30} />
+
+                    <h3 className="mt-3 font-bold text-amber-800">
+                      Request Submitted!
+                    </h3>
+
+                    <p className="mt-2 text-xs leading-6 text-amber-700">
+                      Your request is pending creator approval. You can
+                      check its status in My Join Requests.
+                    </p>
+                  </div>
+
+                  <button
+                    onClick={() => navigate("/join-requests")}
+                    className="mt-4 w-full rounded-full bg-[#111827] px-5 py-4 text-sm font-bold text-white transition hover:bg-sky-500 hover:text-[#071426]"
+                  >
+                    View My Requests
+                  </button>
                 </div>
-
-                <button
-                  type="submit"
-                  disabled={loading || availableSlots <= 0}
-                  className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-[#38BDF8] px-5 py-3.5 font-bold text-white shadow-lg shadow-sky-100 transition hover:-translate-y-0.5 hover:bg-sky-500 disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  {loading ? (
-                    "Sending Request..."
-                  ) : (
-                    <>
-                      Send Join Request
-                      <Send size={17} />
-                    </>
-                  )}
-                </button>
-
-                <p className="mt-4 text-center text-xs text-slate-400">
-                  No payment is required to send a request.
-                </p>
-              </form>
-            )}
-          </section>
+              )}
+            </aside>
+          </div>
         </div>
-      </div>
-    </main>
+      </main>
+
+      <Footer />
+    </>
   );
 }
-
-export default JoinTripRequest;

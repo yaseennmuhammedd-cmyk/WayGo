@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
   ArrowLeft,
@@ -12,137 +13,685 @@ import {
   Mountain,
   Sparkles,
   Clock,
-  Heart,
-  Star,
-  Navigation,
+  ChevronDown,
+  ChevronUp,
+  MapPinned,
+  Route,
 } from "lucide-react";
 
 import { destinations, fallbackImage } from "../components/Destinations";
+import wayanadImage from "../assets/destinations/wayanad.jpg";
 
 const destinationDetails = {
   1: {
-    description: "Discover Jaipur, the Pink City of India, where royal palaces, magnificent forts, colourful markets and rich Rajasthani traditions create an unforgettable travel experience. Explore its historic architecture, enjoy authentic local food and experience the charm of Rajasthan.",
+    description:
+      "Explore the royal charm of Jaipur, the Pink City of India. Discover magnificent forts, beautiful palaces, colourful markets, traditional Rajasthani food, and the rich cultural heritage of Rajasthan.",
     bestTime: "October – March",
-    highlights: ["Amber Fort", "Hawa Mahal", "City Palace", "Traditional Markets", "Rajasthani Cuisine"],
-    experiences: ["Heritage Tours", "Shopping", "Photography", "Local Food"],
+    highlights: [
+      "Amber Fort",
+      "Hawa Mahal",
+      "City Palace",
+      "Jantar Mantar",
+      "Nahargarh Fort",
+      "Johari Bazaar",
+    ],
+    experiences: [
+      "Explore royal palaces and forts",
+      "Experience traditional Rajasthani culture",
+      "Enjoy local street food",
+      "Shop for handicrafts and jewellery",
+    ],
   },
+
   2: {
-    description: "Experience the breathtaking beauty of Leh Ladakh, a destination surrounded by dramatic Himalayan mountains, peaceful monasteries and crystal-clear lakes. From scenic mountain roads to traditional Ladakhi culture, every moment offers a unique adventure.",
+    description:
+      "Discover the breathtaking landscapes of Leh Ladakh, surrounded by majestic mountains, peaceful monasteries, crystal-clear lakes, and spectacular high-altitude roads.",
     bestTime: "May – September",
-    highlights: ["Pangong Lake", "Nubra Valley", "Buddhist Monasteries", "Mountain Roads", "Ladakhi Culture"],
-    experiences: ["Road Trips", "Trekking", "Photography", "Adventure"],
+    highlights: [
+      "Pangong Lake",
+      "Nubra Valley",
+      "Shanti Stupa",
+      "Thiksey Monastery",
+      "Magnetic Hill",
+      "Khardung La",
+    ],
+    experiences: [
+      "Enjoy mountain road trips",
+      "Visit peaceful Buddhist monasteries",
+      "Experience camping near Pangong Lake",
+      "Explore Nubra Valley",
+    ],
   },
+
   3: {
-    description: "Enjoy the relaxed coastal atmosphere of Goa, famous for its beautiful beaches, Portuguese architecture, lively markets and delicious seafood. Whether you want peaceful beach days or exciting nightlife, Goa offers something for every traveller.",
+    description:
+      "Enjoy the beautiful beaches, lively nightlife, Portuguese heritage, and relaxed coastal atmosphere of Goa. It is the perfect destination for beach lovers and adventure seekers.",
     bestTime: "November – February",
-    highlights: ["Baga Beach", "Calangute Beach", "Old Goa Churches", "Local Markets", "Beautiful Sunsets"],
-    experiences: ["Beach Activities", "Water Sports", "Nightlife", "Local Food"],
+    highlights: [
+      "Baga Beach",
+      "Calangute Beach",
+      "Fort Aguada",
+      "Basilica of Bom Jesus",
+      "Anjuna Beach",
+      "Dudhsagar Falls",
+    ],
+    experiences: [
+      "Relax at beautiful beaches",
+      "Enjoy water sports and boat rides",
+      "Explore Portuguese architecture",
+      "Experience Goan nightlife and seafood",
+    ],
   },
+
   4: {
-    description: "Explore Alleppey, the beautiful backwater destination of Kerala. Enjoy peaceful houseboat journeys through palm-lined canals, traditional villages and scenic waterways. Experience Kerala's natural beauty, delicious cuisine and relaxing atmosphere.",
-    bestTime: "September – March",
-    highlights: ["Alleppey Backwaters", "Houseboat Cruises", "Alleppey Beach", "Traditional Villages", "Kerala Cuisine"],
-    experiences: ["Houseboat Stay", "Backwater Cruises", "Nature Exploration", "Photography"],
-  },
-  5: {
-    description: "Discover Udaipur, the City of Lakes, known for its magnificent palaces, beautiful lakes and romantic atmosphere. Explore royal architecture, enjoy boat rides on Lake Pichola and experience the cultural beauty of Rajasthan.",
-    bestTime: "September – March",
-    highlights: ["Lake Pichola", "City Palace", "Jag Mandir", "Saheliyon Ki Bari", "Sunset Views"],
-    experiences: ["Heritage Tours", "Boating", "Photography", "Shopping"],
-  },
-  6: {
-    description: "Visit Manali, a beautiful Himalayan destination surrounded by snow-covered mountains, green valleys and flowing rivers. Enjoy adventure activities, explore charming mountain villages and experience the peaceful beauty of the Himalayas.",
-    bestTime: "October – June",
-    highlights: ["Solang Valley", "Old Manali", "Hadimba Temple", "Snow Activities", "Scenic Mountain Roads"],
-    experiences: ["Adventure Sports", "Snow Activities", "Trekking", "Nature Exploration"],
-  },
-  7: {
-    description: "Escape to Munnar, a peaceful hill station famous for its endless tea plantations, misty mountains and refreshing climate. Discover scenic viewpoints, explore wildlife and enjoy the natural beauty of Kerala's Western Ghats.",
-    bestTime: "September – March",
-    highlights: ["Tea Plantations", "Eravikulam National Park", "Top Station", "Mattupetty Dam", "Misty Mountains"],
-    experiences: ["Nature Walks", "Trekking", "Photography", "Tea Garden Visits"],
-  },
-  8: {
-    description: "Experience Rishikesh, a destination where adventure meets spirituality. Located along the sacred River Ganges and surrounded by the Himalayas, it offers thrilling outdoor activities, peaceful yoga retreats and beautiful riverside views.",
-    bestTime: "September – November and February – May",
-    highlights: ["Laxman Jhula", "Ganga Aarti", "River Rafting", "Riverside Cafes", "Yoga Retreats"],
-    experiences: ["River Rafting", "Yoga", "Spiritual Exploration", "Adventure Activities"],
-  },
-  9: {
-    description: "Discover Varanasi, one of India's oldest living cities, known for its sacred ghats, ancient temples and spiritual traditions. Experience the beautiful Ganga Aarti, peaceful sunrise boat rides and the unique cultural atmosphere of this historic destination.",
-    bestTime: "October – March",
-    highlights: ["Ganga Aarti", "Sunrise Boat Ride", "Kashi Vishwanath Temple", "Historic Ghats", "Local Markets"],
-    experiences: ["Heritage Tours", "Cultural Exploration", "Spiritual Experiences", "Photography"],
-  },
-  10: {
-    description: "Explore the Andaman Islands, a tropical paradise with crystal-clear waters, white sandy beaches and vibrant marine life. Enjoy island hopping, underwater adventures and relaxing beach experiences surrounded by stunning natural scenery.",
-    bestTime: "October – May",
-    highlights: ["Radhanagar Beach", "Havelock Island", "Snorkelling Spots", "Cellular Jail", "Beautiful Sunsets"],
-    experiences: ["Island Hopping", "Scuba Diving", "Beach Activities", "Snorkelling"],
-  },
-  11: {
-    description: "Experience Darjeeling, a charming hill station famous for its tea gardens, mountain views and historic toy train. Enjoy the refreshing mountain air, explore peaceful monasteries and admire the beauty of the Eastern Himalayas.",
-    bestTime: "March – May and October – December",
-    highlights: ["Tiger Hill", "Tea Gardens", "Darjeeling Himalayan Railway", "Batasia Loop", "Buddhist Monasteries"],
-    experiences: ["Tea Garden Visits", "Mountain Views", "Heritage Tours", "Photography"],
-  },
-  12: {
-    description: "Visit Ooty, the Queen of Hill Stations, surrounded by green hills, beautiful gardens and peaceful lakes. Enjoy scenic railway journeys, explore tea estates and relax in the refreshing atmosphere of the Nilgiri Mountains.",
-    bestTime: "October – June",
-    highlights: ["Government Botanical Gardens", "Ooty Lake", "Nilgiri Mountain Railway", "Tea Estates", "Doddabetta Peak"],
-    experiences: ["Nature Exploration", "Boating", "Tea Plantation Visits", "Sightseeing"],
-  },
-  13: {
-    description: "Explore Agra, home to some of India's most remarkable Mughal architecture. Discover the beauty of the Taj Mahal, explore historic forts and experience the city's rich history, traditional handicrafts and delicious Mughlai cuisine.",
-    bestTime: "October – March",
-    highlights: ["Taj Mahal", "Agra Fort", "Fatehpur Sikri", "Traditional Handicrafts", "Mughlai Cuisine"],
-    experiences: ["Heritage Tours", "Architecture", "Historical Exploration", "Photography"],
-  },
-  14: {
-    description: "Discover Coorg, a peaceful hill destination famous for its coffee plantations, green forests and beautiful waterfalls. Enjoy scenic nature walks, explore local coffee estates and experience the calm atmosphere of Karnataka's Western Ghats.",
-    bestTime: "October – March",
-    highlights: ["Abbey Falls", "Coffee Plantations", "Raja's Seat", "Dubare Elephant Camp", "Green Forests"],
-    experiences: ["Nature Exploration", "Coffee Plantation Visits", "Waterfall Visits", "Trekking"],
-  },
-  15: {
-    description: "Experience Shimla, a beautiful Himalayan hill station known for its colonial architecture, mountain scenery and charming streets. Explore the famous Mall Road, enjoy panoramic views and discover the peaceful beauty of the surrounding hills.",
-    bestTime: "March – June and October – February",
-    highlights: ["Mall Road", "The Ridge", "Jakhoo Temple", "Kalka–Shimla Railway", "Kufri"],
-    experiences: ["Sightseeing", "Mountain Views", "Shopping", "Adventure Activities"],
-  },
-  16: {
-    description: "Explore Pondicherry, a charming coastal destination known for its French-inspired architecture, colourful streets, peaceful beaches and relaxed cafe culture. Discover its unique blend of Indian and French influences while enjoying the beautiful coastline.",
-    bestTime: "October – March",
-    highlights: ["French Quarter", "Promenade Beach", "Auroville", "Coastal Cafes", "Colourful Streets"],
-    experiences: ["Beach Walks", "Cultural Exploration", "Local Food", "Photography"],
-  },
-  17: {
-    description: "Discover Jaisalmer, the Golden City of Rajasthan, famous for its golden sandstone architecture, magnificent desert forts and unforgettable Thar Desert experiences. Enjoy camel safaris, traditional music and the beauty of desert sunsets.",
+    description:
+      "Experience the peaceful backwaters of Alleppey, known for its beautiful canals, traditional houseboats, coconut trees, and relaxing village atmosphere.",
     bestTime: "November – February",
-    highlights: ["Jaisalmer Fort", "Desert Safari", "Sam Sand Dunes", "Patwon Ki Haveli", "Traditional Rajasthani Culture"],
-    experiences: ["Desert Safari", "Heritage Tours", "Cultural Experiences", "Photography"],
+    highlights: [
+      "Alleppey Backwaters",
+      "Alappuzha Beach",
+      "Pathiramanal Island",
+      "Marari Beach",
+      "Vembanad Lake",
+    ],
+    experiences: [
+      "Enjoy a traditional houseboat stay",
+      "Explore peaceful backwater villages",
+      "Experience Kerala cuisine",
+      "Enjoy sunset views over the lake",
+    ],
   },
-  18: {
-    description: "Escape to Wayanad, a beautiful destination filled with green forests, waterfalls, mountains and rich wildlife. Explore ancient caves, enjoy scenic viewpoints and discover the peaceful natural beauty of Kerala.",
+
+  5: {
+    description:
+      "Discover Udaipur, the City of Lakes, famous for its magnificent palaces, romantic lakes, beautiful gardens, and royal Rajasthani architecture.",
+    bestTime: "September – March",
+    highlights: [
+      "Lake Pichola",
+      "City Palace",
+      "Jag Mandir",
+      "Fateh Sagar Lake",
+      "Saheliyon Ki Bari",
+      "Bagore Ki Haveli",
+    ],
+    experiences: [
+      "Enjoy a boat ride on Lake Pichola",
+      "Explore royal palaces",
+      "Experience traditional Rajasthani culture",
+      "Enjoy lakeside dining",
+    ],
+  },
+
+  6: {
+    description:
+      "Explore the beautiful mountain town of Manali, surrounded by snow-covered peaks, green valleys, rivers, and adventure activities.",
+    bestTime: "October – June",
+    highlights: [
+      "Solang Valley",
+      "Rohtang Pass",
+      "Hadimba Temple",
+      "Old Manali",
+      "Atal Tunnel",
+      "Vashisht Temple",
+    ],
+    experiences: [
+      "Enjoy snow activities",
+      "Experience mountain adventures",
+      "Explore beautiful valleys",
+      "Visit traditional Himachali villages",
+    ],
+  },
+
+  7: {
+    description:
+      "Escape to Munnar, a beautiful hill station in Kerala famous for endless tea plantations, misty mountains, waterfalls, and peaceful natural landscapes.",
+    bestTime: "September – March",
+    highlights: [
+      "Eravikulam National Park",
+      "Mattupetty Dam",
+      "Echo Point",
+      "Top Station",
+      "Tea Museum",
+      "Kundala Lake",
+    ],
+    experiences: [
+      "Walk through tea plantations",
+      "Enjoy mountain viewpoints",
+      "Explore wildlife and nature",
+      "Experience local tea production",
+    ],
+  },
+
+  8: {
+    description:
+      "Experience the adventure and spirituality of Rishikesh, located along the beautiful Ganges River and surrounded by the Himalayan foothills.",
+    bestTime: "September – April",
+    highlights: [
+      "Lakshman Jhula",
+      "Ram Jhula",
+      "Triveni Ghat",
+      "Neer Garh Waterfall",
+      "Beatles Ashram",
+      "Parmarth Niketan",
+    ],
+    experiences: [
+      "Enjoy river rafting",
+      "Experience the Ganga Aarti",
+      "Try yoga and meditation",
+      "Explore waterfalls and nature trails",
+    ],
+  },
+
+  9: {
+    description:
+      "Discover Varanasi, one of the world's oldest living cities, famous for its sacred ghats, ancient temples, spiritual traditions, and beautiful Ganga Aarti.",
+    bestTime: "October – March",
+    highlights: [
+      "Dashashwamedh Ghat",
+      "Assi Ghat",
+      "Kashi Vishwanath Temple",
+      "Sarnath",
+      "Manikarnika Ghat",
+      "Ganga River",
+    ],
+    experiences: [
+      "Witness the evening Ganga Aarti",
+      "Enjoy a sunrise boat ride",
+      "Explore ancient temples",
+      "Experience traditional Banarasi culture",
+    ],
+  },
+
+  10: {
+    description:
+      "Explore the stunning Andaman Islands, a tropical paradise with crystal-clear water, white sandy beaches, coral reefs, and beautiful marine life.",
     bestTime: "October – May",
-    highlights: ["Edakkal Caves", "Banasura Sagar Dam", "Soochipara Waterfalls", "Scenic Viewpoints", "Forest Trails"],
-    experiences: ["Nature Exploration", "Trekking", "Waterfall Visits", "Wildlife Exploration"],
+    highlights: [
+      "Radhanagar Beach",
+      "Cellular Jail",
+      "Elephant Beach",
+      "Ross Island",
+      "Neil Island",
+      "North Bay Island",
+    ],
+    experiences: [
+      "Enjoy scuba diving and snorkelling",
+      "Relax on tropical beaches",
+      "Explore colourful coral reefs",
+      "Enjoy island hopping",
+    ],
+  },
+
+  11: {
+    description:
+      "Experience Darjeeling, a beautiful Himalayan hill station famous for its tea gardens, mountain views, colonial architecture, and the iconic toy train.",
+    bestTime: "March – May and October – December",
+    highlights: [
+      "Tiger Hill",
+      "Batasia Loop",
+      "Darjeeling Himalayan Railway",
+      "Peace Pagoda",
+      "Tea Gardens",
+      "Rock Garden",
+    ],
+    experiences: [
+      "Enjoy views of the Himalayas",
+      "Visit beautiful tea estates",
+      "Experience a toy train ride",
+      "Explore local markets and culture",
+    ],
+  },
+
+  12: {
+    description:
+      "Visit Ooty, the Queen of Hill Stations, known for its green hills, beautiful gardens, scenic lakes, and charming mountain railway.",
+    bestTime: "October – June",
+    highlights: [
+      "Ooty Lake",
+      "Botanical Garden",
+      "Doddabetta Peak",
+      "Rose Garden",
+      "Pykara Falls",
+      "Nilgiri Mountain Railway",
+    ],
+    experiences: [
+      "Enjoy boating at Ooty Lake",
+      "Explore beautiful gardens",
+      "Experience the toy train",
+      "Enjoy scenic mountain viewpoints",
+    ],
+  },
+
+  13: {
+    description:
+      "Explore Agra, home to the magnificent Taj Mahal and several remarkable monuments that showcase India's rich Mughal history and architecture.",
+    bestTime: "October – March",
+    highlights: [
+      "Taj Mahal",
+      "Agra Fort",
+      "Fatehpur Sikri",
+      "Mehtab Bagh",
+      "Itmad-ud-Daulah",
+      "Akbar's Tomb",
+    ],
+    experiences: [
+      "Visit the Taj Mahal",
+      "Explore Mughal architecture",
+      "Discover historical monuments",
+      "Enjoy traditional Mughlai food",
+    ],
+  },
+
+  14: {
+    description:
+      "Discover Coorg, the Scotland of India, famous for its coffee plantations, green forests, beautiful waterfalls, and peaceful mountain landscapes.",
+    bestTime: "October – March",
+    highlights: [
+      "Abbey Falls",
+      "Raja's Seat",
+      "Dubare Elephant Camp",
+      "Talakaveri",
+      "Mandalpatti",
+      "Namdroling Monastery",
+    ],
+    experiences: [
+      "Explore coffee plantations",
+      "Enjoy beautiful waterfalls",
+      "Experience forest adventures",
+      "Discover local Kodava culture",
+    ],
+  },
+
+  15: {
+    description:
+      "Enjoy Shimla, a charming Himalayan hill station known for its colonial buildings, scenic mountain views, beautiful forests, and peaceful atmosphere.",
+    bestTime: "March – June and December – February",
+    highlights: [
+      "Mall Road",
+      "The Ridge",
+      "Jakhoo Temple",
+      "Kufri",
+      "Christ Church",
+      "Green Valley",
+    ],
+    experiences: [
+      "Explore colonial architecture",
+      "Enjoy mountain viewpoints",
+      "Visit nearby snow destinations",
+      "Experience local Himachali food",
+    ],
+  },
+
+  16: {
+    description:
+      "Explore Pondicherry, a charming coastal destination known for its French colonial architecture, colourful streets, peaceful beaches, and relaxed atmosphere.",
+    bestTime: "October – March",
+    highlights: [
+      "White Town",
+      "Promenade Beach",
+      "Paradise Beach",
+      "Auroville",
+      "Sri Aurobindo Ashram",
+      "Serenity Beach",
+    ],
+    experiences: [
+      "Explore French colonial streets",
+      "Relax at beautiful beaches",
+      "Enjoy French and South Indian cuisine",
+      "Discover art cafes and local markets",
+    ],
+  },
+
+  17: {
+    description:
+      "Experience the golden desert city of Jaisalmer, famous for its golden sandstone fort, traditional havelis, camel safaris, and magical desert sunsets.",
+    bestTime: "October – March",
+    highlights: [
+      "Jaisalmer Fort",
+      "Sam Sand Dunes",
+      "Patwon Ki Haveli",
+      "Gadisar Lake",
+      "Bada Bagh",
+      "Kuldhara Village",
+    ],
+    experiences: [
+      "Enjoy a camel safari",
+      "Experience desert camping",
+      "Explore golden sandstone architecture",
+      "Enjoy traditional Rajasthani folk performances",
+    ],
+  },
+
+  18: {
+    description:
+      "Discover Wayanad, a beautiful destination in Kerala filled with green forests, waterfalls, wildlife, caves, lakes, and peaceful mountain landscapes.",
+    bestTime: "October – May",
+    highlights: [
+      "Edakkal Caves",
+      "Banasura Sagar Dam",
+      "Pookode Lake",
+      "Soochipara Falls",
+      "Chembra Peak",
+      "Muthanga Wildlife Sanctuary",
+    ],
+    experiences: [
+      "Explore natural caves",
+      "Enjoy trekking and hiking",
+      "Discover beautiful waterfalls",
+      "Experience wildlife and forest trails",
+    ],
   },
 };
 
-function SectionTitle({ label, title, description }) {
+export const destinationItineraries = {
+  1: [
+    {
+      title: "Arrival & Pink City Exploration",
+      places: ["Hawa Mahal", "City Palace", "Jantar Mantar", "Johari Bazaar"],
+    },
+    {
+      title: "Royal Forts & Architecture",
+      places: ["Amber Fort", "Jaigarh Fort", "Nahargarh Fort", "Jal Mahal"],
+    },
+    {
+      title: "Markets & Local Culture",
+      places: ["Albert Hall Museum", "Bapu Bazaar", "Local Rajasthani Restaurant"],
+    },
+  ],
+
+  2: [
+    {
+      title: "Arrival in Leh",
+      places: ["Leh Market", "Shanti Stupa", "Leh Palace"],
+    },
+    {
+      title: "Monasteries & Local Culture",
+      places: ["Thiksey Monastery", "Shey Palace", "Hemis Monastery"],
+    },
+    {
+      title: "Nubra Valley Adventure",
+      places: ["Khardung La", "Diskit Monastery", "Hunder Sand Dunes"],
+    },
+    {
+      title: "Pangong Lake",
+      places: ["Pangong Lake", "Spangmik Village", "Return to Leh"],
+    },
+  ],
+
+  3: [
+    {
+      title: "Arrival & North Goa",
+      places: ["Baga Beach", "Calangute Beach", "Anjuna Beach"],
+    },
+    {
+      title: "Beaches & Water Activities",
+      places: ["Candolim Beach", "Fort Aguada", "Sinquerim Beach"],
+    },
+    {
+      title: "Heritage & Old Goa",
+      places: ["Basilica of Bom Jesus", "Se Cathedral", "Fontainhas"],
+    },
+    {
+      title: "Shopping & Departure",
+      places: ["Anjuna Flea Market", "Local Goan Restaurant", "Departure"],
+    },
+  ],
+
+  4: [
+    {
+      title: "Arrival in Alleppey",
+      places: ["Alleppey Beach", "Alappuzha Lighthouse", "Local Market"],
+    },
+    {
+      title: "Backwater Houseboat Experience",
+      places: ["Alleppey Backwaters", "Vembanad Lake", "Houseboat Stay"],
+    },
+    {
+      title: "Village & Nature Exploration",
+      places: ["Pathiramanal Island", "Marari Beach", "Departure"],
+    },
+  ],
+
+  5: [
+    {
+      title: "Arrival & Lake Pichola",
+      places: ["Lake Pichola", "City Palace", "Gangaur Ghat"],
+    },
+    {
+      title: "Royal Heritage Exploration",
+      places: ["Jag Mandir", "Bagore Ki Haveli", "Fateh Sagar Lake"],
+    },
+    {
+      title: "Gardens & Departure",
+      places: ["Saheliyon Ki Bari", "Sajjangarh Palace", "Departure"],
+    },
+  ],
+
+  6: [
+    {
+      title: "Arrival & Old Manali",
+      places: ["Mall Road", "Hadimba Temple", "Old Manali"],
+    },
+    {
+      title: "Solang Valley Adventure",
+      places: ["Solang Valley", "Atal Tunnel", "Sissu"],
+    },
+    {
+      title: "Local Sightseeing",
+      places: ["Vashisht Temple", "Manu Temple", "Van Vihar"],
+    },
+    {
+      title: "Departure",
+      places: ["Local Shopping", "Breakfast", "Departure"],
+    },
+  ],
+
+  7: [
+    {
+      title: "Arrival & Tea Gardens",
+      places: ["Tea Museum", "Mattupetty Dam", "Echo Point"],
+    },
+    {
+      title: "Wildlife & Nature",
+      places: ["Eravikulam National Park", "Lakkom Waterfalls"],
+    },
+    {
+      title: "Lakes & Mountain Views",
+      places: ["Kundala Lake", "Top Station Road", "Photo Point"],
+    },
+    {
+      title: "Top Station & Departure",
+      places: ["Top Station", "Local Tea Shopping", "Departure"],
+    },
+  ],
+
+  8: [
+    {
+      title: "Arrival & Riverside Exploration",
+      places: ["Ram Jhula", "Lakshman Jhula", "Triveni Ghat"],
+    },
+    {
+      title: "Adventure Day",
+      places: ["River Rafting", "Neer Garh Waterfall", "Beatles Ashram"],
+    },
+    {
+      title: "Spiritual Exploration",
+      places: ["Parmarth Niketan", "Ganga Aarti", "Local Market"],
+    },
+  ],
+
+  9: [
+    {
+      title: "Arrival & Evening Aarti",
+      places: ["Dashashwamedh Ghat", "Kashi Vishwanath Temple", "Ganga Aarti"],
+    },
+    {
+      title: "Sunrise & Heritage",
+      places: ["Sunrise Boat Ride", "Assi Ghat", "Sarnath"],
+    },
+    {
+      title: "Culture & Departure",
+      places: ["Manikarnika Ghat", "Banarasi Silk Market", "Departure"],
+    },
+  ],
+
+  10: [
+    {
+      title: "Arrival in Port Blair",
+      places: ["Cellular Jail", "Corbyn's Cove Beach", "Light and Sound Show"],
+    },
+    {
+      title: "Havelock Island",
+      places: ["Radhanagar Beach", "Havelock Island", "Beach Sunset"],
+    },
+    {
+      title: "Water Adventures",
+      places: ["Elephant Beach", "Snorkelling", "Scuba Diving"],
+    },
+    {
+      title: "Return & Departure",
+      places: ["Neil Island", "Local Shopping", "Departure"],
+    },
+  ],
+
+  11: [
+    {
+      title: "Arrival & Darjeeling Town",
+      places: ["Mall Road", "Chowrasta", "Peace Pagoda"],
+    },
+    {
+      title: "Tiger Hill & Heritage",
+      places: ["Tiger Hill", "Batasia Loop", "Ghoom Monastery"],
+    },
+    {
+      title: "Tea Gardens & Departure",
+      places: ["Tea Gardens", "Darjeeling Himalayan Railway", "Departure"],
+    },
+  ],
+
+  12: [
+    {
+      title: "Arrival & Ooty Lake",
+      places: ["Ooty Lake", "Rose Garden", "Local Market"],
+    },
+    {
+      title: "Gardens & Mountain Views",
+      places: ["Botanical Garden", "Doddabetta Peak", "Pykara Falls"],
+    },
+    {
+      title: "Toy Train & Departure",
+      places: ["Nilgiri Mountain Railway", "Local Shopping", "Departure"],
+    },
+  ],
+
+  13: [
+    {
+      title: "Arrival & Taj Mahal",
+      places: ["Taj Mahal", "Mehtab Bagh", "Local Market"],
+    },
+    {
+      title: "Mughal Heritage",
+      places: ["Agra Fort", "Itmad-ud-Daulah", "Akbar's Tomb"],
+    },
+    {
+      title: "Fatehpur Sikri & Departure",
+      places: ["Fatehpur Sikri", "Local Food Experience", "Departure"],
+    },
+  ],
+
+  14: [
+    {
+      title: "Arrival & Coffee Estates",
+      places: ["Coffee Plantation", "Raja's Seat", "Madikeri Fort"],
+    },
+    {
+      title: "Waterfalls & Nature",
+      places: ["Abbey Falls", "Mandalpatti", "Omkareshwara Temple"],
+    },
+    {
+      title: "Wildlife & Departure",
+      places: ["Dubare Elephant Camp", "Namdroling Monastery", "Departure"],
+    },
+  ],
+
+  15: [
+    {
+      title: "Arrival & Mall Road",
+      places: ["Mall Road", "The Ridge", "Christ Church"],
+    },
+    {
+      title: "Colonial Heritage",
+      places: ["Jakhoo Temple", "Viceregal Lodge", "Glen Forest"],
+    },
+    {
+      title: "Kufri & Departure",
+      places: ["Kufri", "Green Valley", "Departure"],
+    },
+  ],
+
+  16: [
+    {
+      title: "Arrival & French Quarter",
+      places: ["White Town", "French Quarter", "Sri Aurobindo Ashram"],
+    },
+    {
+      title: "Beaches & Auroville",
+      places: ["Promenade Beach", "Auroville", "Serenity Beach"],
+    },
+    {
+      title: "Culture & Departure",
+      places: ["Paradise Beach", "Local Cafes", "Departure"],
+    },
+  ],
+
+  17: [
+    {
+      title: "Arrival & Golden Fort",
+      places: ["Jaisalmer Fort", "Patwon Ki Haveli", "Gadisar Lake"],
+    },
+    {
+      title: "Desert Adventure",
+      places: ["Sam Sand Dunes", "Camel Safari", "Desert Camping"],
+    },
+    {
+      title: "Desert Culture & Departure",
+      places: ["Bada Bagh", "Kuldhara Village", "Departure"],
+    },
+  ],
+
+  18: [
+    {
+      title: "Arrival & Waterfalls",
+      places: ["Soochipara Falls", "Pookode Lake", "Lakkidi View Point"],
+    },
+    {
+      title: "Caves & Heritage",
+      places: ["Edakkal Caves", "Wayanad Heritage Museum"],
+    },
+    {
+      title: "Dam & Nature Exploration",
+      places: ["Banasura Sagar Dam", "Karlad Lake", "Meenmutty Falls"],
+    },
+    {
+      title: "Local Exploration & Departure",
+      places: ["Chembra Peak", "Local Market", "Departure"],
+    },
+  ],
+};
+
+function SectionTitle({ icon: Icon, title, subtitle }) {
   return (
-    <div className="mb-8">
-      <p className="mb-3 text-xs font-bold uppercase tracking-[0.22em] text-sky-600">
-        {label}
-      </p>
-      <h2 className="text-3xl font-black tracking-tight text-[#030712] sm:text-4xl">
-        {title}
-      </h2>
-      {description && (
-        <p className="mt-3 max-w-xl text-sm leading-7 text-slate-500">
-          {description}
-        </p>
+    <div className="mb-6">
+      <div className="flex items-center gap-3 mb-2">
+        <div className="w-10 h-10 rounded-xl bg-sky-50 flex items-center justify-center">
+          <Icon size={20} className="text-[#38BDF8]" />
+        </div>
+
+        <h2 className="text-2xl font-bold text-gray-900">{title}</h2>
+      </div>
+
+      {subtitle && (
+        <p className="text-gray-500 text-sm ml-[52px]">{subtitle}</p>
       )}
     </div>
   );
@@ -150,15 +699,96 @@ function SectionTitle({ label, title, description }) {
 
 function StatItem({ icon: Icon, label, value }) {
   return (
-    <div className="flex items-center gap-3">
-      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-sky-500/10 text-sky-500">
-        <Icon size={20} />
+    <div className="flex items-center gap-3 bg-white rounded-2xl p-4 border border-gray-100 shadow-sm">
+      <div className="w-11 h-11 rounded-xl bg-sky-50 flex items-center justify-center shrink-0">
+        <Icon size={21} className="text-[#38BDF8]" />
       </div>
-      <div className="min-w-0">
-        <p className="text-xs text-slate-400">{label}</p>
-        <p className="mt-1 text-sm font-bold text-slate-900">{value}</p>
+
+      <div>
+        <p className="text-xs text-gray-500">{label}</p>
+        <p className="font-semibold text-gray-900 text-sm">{value}</p>
       </div>
     </div>
+  );
+}
+
+function ItinerarySection({ itinerary }) {
+  const [openDay, setOpenDay] = useState(0);
+
+  if (!itinerary || itinerary.length === 0) return null;
+
+  return (
+    <section className="mt-14">
+      <SectionTitle
+        icon={Route}
+        title="Trip Itinerary"
+        subtitle="Explore the recommended day-by-day travel plan."
+      />
+
+      <div className="space-y-4">
+        {itinerary.map((day, index) => {
+          const isOpen = openDay === index;
+
+          return (
+            <div
+              key={index}
+              className="bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-sm"
+            >
+              <button
+                type="button"
+                onClick={() => setOpenDay(isOpen ? -1 : index)}
+                className="w-full flex items-center justify-between gap-4 p-5 text-left hover:bg-sky-50/50 transition"
+              >
+                <div className="flex items-center gap-4">
+                  <div className="w-12 h-12 rounded-xl bg-sky-100 text-[#0284C7] flex items-center justify-center font-bold shrink-0">
+                    {String(index + 1).padStart(2, "0")}
+                  </div>
+
+                  <div>
+                    <p className="text-xs text-[#0284C7] font-semibold uppercase tracking-wider">
+                      Day {index + 1}
+                    </p>
+
+                    <h3 className="font-bold text-gray-900">{day.title}</h3>
+
+                    <p className="text-xs text-gray-500 mt-1">
+                      {day.places.length} places to explore
+                    </p>
+                  </div>
+                </div>
+
+                {isOpen ? (
+                  <ChevronUp className="text-[#38BDF8] shrink-0" />
+                ) : (
+                  <ChevronDown className="text-gray-400 shrink-0" />
+                )}
+              </button>
+
+              {isOpen && (
+                <div className="px-5 pb-5">
+                  <div className="ml-6 border-l-2 border-dashed border-sky-200 pl-7 space-y-4">
+                    {day.places.map((place, placeIndex) => (
+                      <div
+                        key={placeIndex}
+                        className="relative flex items-center gap-3"
+                      >
+                        <span className="absolute -left-[34px] w-3 h-3 rounded-full bg-[#38BDF8] border-2 border-white shadow" />
+
+                        <MapPin size={17} className="text-[#38BDF8] shrink-0" />
+
+                        <span className="text-sm text-gray-700 font-medium">
+                          {place}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </section>
   );
 }
 
@@ -171,318 +801,279 @@ function DestinationDetails() {
   );
 
   const details = destinationDetails[destination?.id];
+  const itinerary = destinationItineraries[destination?.id] || [];
+
+  const handlePlanJourney = () => {
+    if (!destination) return;
+
+    let currentUser = null;
+
+    try {
+      currentUser = JSON.parse(
+        localStorage.getItem("waygoUser") || "null"
+      );
+    } catch {
+      currentUser = null;
+    }
+
+    const tripState = {
+      destination: destination.name,
+      destinationId: destination.id,
+      itinerary: itinerary.map((day, index) => ({
+        day: index + 1,
+        title: day.title,
+        places: day.places.map((place) => ({
+          name: place,
+          time: "",
+          notes: "",
+        })),
+      })),
+    };
+
+    if (currentUser) {
+      navigate("/create-trip", {
+        state: tripState,
+      });
+    } else {
+      navigate("/login", {
+        state: {
+          from: "/create-trip",
+          tripState,
+        },
+      });
+    }
+  };
 
   if (!destination || !details) {
     return (
-      <div className="flex min-h-[70vh] flex-col items-center justify-center bg-slate-50 px-5 text-center">
-        <Compass size={45} className="mb-5 text-sky-500" />
-        <h1 className="text-3xl font-black text-slate-900">
+      <div className="min-h-screen flex flex-col items-center justify-center bg-gray-50 px-5">
+        <MapPinned size={55} className="text-gray-300 mb-4" />
+
+        <h2 className="text-2xl font-bold text-gray-900">
           Destination Not Found
-        </h1>
-        <p className="mt-3 max-w-md text-slate-500">
-          We couldn't find this destination. Explore our available destinations.
+        </h2>
+
+        <p className="text-gray-500 mt-2 text-center">
+          Sorry, we couldn't find this destination.
         </p>
+
         <button
           onClick={() => navigate("/trips")}
-          className="mt-7 flex items-center gap-2 rounded-full bg-sky-500 px-6 py-3 font-bold text-white transition hover:bg-sky-600"
+          className="mt-6 px-6 py-3 rounded-xl bg-[#38BDF8] text-white font-semibold hover:bg-sky-500 transition"
         >
-          <ArrowLeft size={18} />
           Back to Destinations
         </button>
       </div>
     );
   }
 
-  return (
-    <main className="min-h-screen overflow-hidden bg-[#F4F7FB] text-slate-900">
-      {/* HERO */}
-      <section className="relative mx-auto max-w-7xl px-5 pb-14 pt-8 sm:px-8 lg:px-12 lg:pb-20 lg:pt-12">
-        <button
-          onClick={() => navigate(-1)}
-          className="mb-8 inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-600 shadow-sm transition hover:border-sky-300 hover:text-sky-600"
-        >
-          <ArrowLeft size={17} />
-          Back to destinations
-        </button>
+  const image =
+    destination.id === 18
+      ? wayanadImage
+      : destination.image ||
+        destination.img ||
+        destination.imageUrl ||
+        fallbackImage;
 
-        <div className="grid items-center gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-12">
-          <div className="order-2 lg:order-1">
-            <div className="mb-5 flex items-center gap-2">
-              <span className="rounded-full bg-sky-100 px-4 py-2 text-xs font-bold uppercase tracking-wider text-sky-700">
-                {destination.category}
-              </span>
-              <span className="flex items-center gap-1 text-xs font-semibold text-slate-400">
-                <MapPin size={14} />
-                {destination.state}
+  return (
+    <div className="min-h-screen bg-[#F8FAFC]">
+      <div className="relative h-[430px] md:h-[540px] overflow-hidden">
+        <img
+          src={image}
+          alt={destination.name}
+          onError={(event) => {
+            event.currentTarget.src = fallbackImage;
+          }}
+          className="absolute inset-0 w-full h-full object-cover"
+        />
+
+        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/10" />
+
+        <div className="relative z-10 max-w-7xl mx-auto h-full px-5 sm:px-8 flex flex-col justify-between py-8">
+          <button
+            onClick={() => navigate(-1)}
+            className="w-fit flex items-center gap-2 px-4 py-2.5 rounded-full bg-white/15 border border-white/30 text-white backdrop-blur-md hover:bg-white/25 transition"
+          >
+            <ArrowLeft size={18} />
+            <span className="text-sm font-medium">Back</span>
+          </button>
+
+          <div className="max-w-3xl pb-5">
+            <div className="flex items-center gap-2 text-sky-300 mb-4">
+              <MapPin size={18} />
+              <span className="text-sm font-semibold tracking-wide">
+                Explore India
               </span>
             </div>
 
-            <h1 className="max-w-xl text-5xl font-black leading-[1.05] tracking-tight text-[#030712] sm:text-6xl lg:text-7xl">
+            <h1 className="text-4xl md:text-6xl font-extrabold text-white mb-5">
               {destination.name}
-              <span className="text-sky-500">.</span>
             </h1>
 
-            <p className="mt-7 max-w-xl text-base leading-8 text-slate-500">
+            <p className="text-white/85 text-base md:text-lg max-w-2xl leading-relaxed">
               {details.description}
             </p>
 
-            <div className="mt-8 flex flex-wrap items-center gap-4">
-              <button
-                onClick={() => navigate("/login")}
-                className="flex items-center gap-3 rounded-full bg-[#030712] px-7 py-4 text-sm font-bold text-white transition hover:-translate-y-1 hover:bg-sky-500"
-              >
-                Plan Your Journey
-                <ArrowRight size={18} />
-              </button>
-
-              <div className="flex items-center gap-2 text-sm font-semibold text-slate-500">
-                <CheckCircle2 size={18} className="text-sky-500" />
-                Explore with WAYGO
-              </div>
-            </div>
-          </div>
-
-          <div className="relative order-1 lg:order-2">
-            <div className="absolute -right-4 -top-4 h-28 w-28 rounded-full border-[16px] border-sky-100" />
-            <div className="relative h-[320px] overflow-hidden rounded-[2rem] shadow-2xl shadow-slate-300/60 sm:h-[430px] lg:h-[520px]">
-              <img
-                src={destination.image || fallbackImage}
-                alt={destination.name}
-                onError={(e) => {
-                  e.currentTarget.src = fallbackImage;
-                }}
-                className="h-full w-full object-cover"
-              />
-
-              <div className="absolute inset-0 bg-gradient-to-t from-[#030712]/65 via-transparent to-transparent" />
-
-              <div className="absolute bottom-6 left-6 text-white">
-                <p className="text-xs font-bold uppercase tracking-[0.2em] text-white/70">
-                  Discover India
-                </p>
-                <p className="mt-2 text-2xl font-black sm:text-3xl">
-                  Explore something beautiful.
-                </p>
-              </div>
-            </div>
+            <button
+              onClick={handlePlanJourney}
+              className="mt-7 inline-flex items-center gap-3 px-7 py-3.5 rounded-full bg-[#38BDF8] text-white font-bold hover:bg-sky-500 transition shadow-lg shadow-sky-500/20"
+            >
+              Plan Your Journey
+              <ArrowRight size={19} />
+            </button>
           </div>
         </div>
-      </section>
+      </div>
 
-      {/* TRIP OVERVIEW */}
-      <section className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
-        <div className="grid gap-4 rounded-3xl border border-slate-200/70 bg-white p-5 shadow-sm sm:grid-cols-3 sm:p-7">
+      <main className="max-w-7xl mx-auto px-5 sm:px-8 py-12">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <StatItem
             icon={CalendarDays}
-            label="Recommended duration"
-            value={destination.duration}
-          />
-          <StatItem
-            icon={Wallet}
-            label="Estimated budget"
-            value={destination.price}
-          />
-          <StatItem
-            icon={Sun}
-            label="Best time to visit"
+            label="Best Time to Visit"
             value={details.bestTime}
           />
+
+          <StatItem
+            icon={Clock}
+            label="Suggested Duration"
+            value={`${itinerary.length} Days`}
+          />
+
+          <StatItem
+            icon={Compass}
+            label="Destination"
+            value={destination.name}
+          />
         </div>
-      </section>
 
-      {/* ABOUT */}
-      <section className="mx-auto max-w-7xl px-5 py-20 sm:px-8 lg:px-12">
-        <div className="grid gap-10 lg:grid-cols-[0.7fr_1.3fr] lg:gap-20">
-          <div>
-            <SectionTitle
-              label="The destination"
-              title="A little more about this place"
-            />
-          </div>
+        <section className="mt-14">
+          <SectionTitle
+            icon={Sparkles}
+            title="About This Destination"
+            subtitle="Discover what makes this destination special."
+          />
 
-          <div>
-            <p className="text-base leading-8 text-slate-600">
+          <div className="bg-white rounded-3xl border border-gray-100 shadow-sm p-6 md:p-8">
+            <p className="text-gray-600 leading-8 text-base">
               {details.description}
             </p>
-
-            <div className="mt-8 grid grid-cols-2 gap-4 border-t border-slate-200 pt-7 sm:grid-cols-3">
-              <div>
-                <p className="text-xs text-slate-400">Destination</p>
-                <p className="mt-2 font-bold text-slate-900">
-                  {destination.name}
-                </p>
-              </div>
-              <div>
-                <p className="text-xs text-slate-400">Region</p>
-                <p className="mt-2 font-bold text-slate-900">
-                  {destination.state}
-                </p>
-              </div>
-              <div>
-                <p className="text-xs text-slate-400">Travel style</p>
-                <p className="mt-2 font-bold text-slate-900">
-                  {destination.category}
-                </p>
-              </div>
-            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* ATTRACTIONS */}
-      <section className="bg-[#030712] py-20 text-white">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
-          <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
-            <div>
-              <p className="mb-3 text-xs font-bold uppercase tracking-[0.22em] text-sky-400">
-                Discover the highlights
-              </p>
-              <h2 className="text-3xl font-black sm:text-4xl">
-                Places worth visiting
-              </h2>
-            </div>
-            <p className="max-w-sm text-sm leading-7 text-slate-400">
-              Make your journey memorable with these popular places in {destination.name}.
-            </p>
-          </div>
+        <section className="mt-14">
+          <SectionTitle
+            icon={MapPinned}
+            title="Top Attractions"
+            subtitle="Must-visit places during your trip."
+          />
 
-          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {details.highlights.map((highlight, index) => (
               <div
-                key={highlight}
-                className="group rounded-2xl border border-white/10 bg-white/[0.04] p-6 transition duration-300 hover:-translate-y-1 hover:border-sky-400/40 hover:bg-white/[0.08]"
+                key={index}
+                className="flex items-center gap-3 bg-white rounded-2xl p-5 border border-gray-100 shadow-sm hover:border-sky-200 hover:shadow-md transition"
               >
-                <div className="flex items-center justify-between">
-                  <span className="text-sm font-black tracking-widest text-sky-400">
-                    0{index + 1}
-                  </span>
-                  <ArrowRight
-                    size={18}
-                    className="text-slate-600 transition group-hover:translate-x-1 group-hover:text-sky-400"
-                  />
+                <div className="w-9 h-9 rounded-xl bg-sky-50 flex items-center justify-center shrink-0">
+                  <MapPin size={18} className="text-[#38BDF8]" />
                 </div>
-                <h3 className="mt-8 text-lg font-bold text-white">
+
+                <span className="font-semibold text-gray-800 text-sm">
                   {highlight}
-                </h3>
-                <p className="mt-2 text-xs text-slate-500">
-                  Discover {highlight} in {destination.name}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* EXPERIENCES */}
-      <section className="mx-auto max-w-7xl px-5 py-20 sm:px-8 lg:px-12">
-        <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:items-center">
-          <div>
-            <SectionTitle
-              label="Travel your way"
-              title="Experiences to remember"
-              description="Choose your favourite activities and make your journey truly yours."
-            />
-          </div>
-
-          <div className="grid gap-3 sm:grid-cols-2">
-            {details.experiences.map((experience, index) => (
-              <div
-                key={experience}
-                className="flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-5 transition hover:border-sky-300 hover:shadow-lg hover:shadow-sky-100/60"
-              >
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-600">
-                  {index === 0 ? (
-                    <Mountain size={20} />
-                  ) : index === 1 ? (
-                    <Camera size={20} />
-                  ) : index === 2 ? (
-                    <Compass size={20} />
-                  ) : (
-                    <Sparkles size={20} />
-                  )}
-                </div>
-                <span className="text-sm font-bold text-slate-800">
-                  {experience}
                 </span>
               </div>
             ))}
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* TRAVEL INFORMATION */}
-      <section className="mx-auto max-w-7xl px-5 pb-20 sm:px-8 lg:px-12">
-        <div className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-9">
-          <div className="mb-8">
-            <p className="text-xs font-bold uppercase tracking-[0.22em] text-sky-600">
-              Before you travel
-            </p>
-            <h2 className="mt-3 text-3xl font-black text-[#030712]">
-              Travel essentials
-            </h2>
-          </div>
+        <ItinerarySection itinerary={itinerary} />
 
-          <div className="grid gap-7 sm:grid-cols-2 lg:grid-cols-4">
-            <StatItem
-              icon={Sun}
-              label="Best season"
-              value={details.bestTime}
-            />
-            <StatItem
-              icon={MapPin}
-              label="Location"
-              value={`${destination.name}, ${destination.state}`}
-            />
-            <StatItem
-              icon={Clock}
-              label="Duration"
-              value={destination.duration}
-            />
-            <StatItem
-              icon={Wallet}
-              label="Budget"
-              value={destination.price}
-            />
-          </div>
-        </div>
-      </section>
+        <section className="mt-14">
+          <SectionTitle
+            icon={Camera}
+            title="Experiences"
+            subtitle="Make unforgettable memories on your journey."
+          />
 
-      {/* CTA */}
-      <section className="mx-auto max-w-7xl px-5 pb-20 sm:px-8 lg:px-12">
-        <div className="relative overflow-hidden rounded-[2rem] bg-[#030712] px-7 py-12 text-white sm:px-12 sm:py-16">
-          <div className="absolute -right-20 -top-20 h-72 w-72 rounded-full bg-sky-500/20 blur-3xl" />
-          <div className="absolute -bottom-24 left-1/4 h-64 w-64 rounded-full bg-blue-500/10 blur-3xl" />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {details.experiences.map((experience, index) => (
+              <div
+                key={index}
+                className="flex items-start gap-4 bg-white rounded-2xl p-5 border border-gray-100 shadow-sm"
+              >
+                <div className="w-10 h-10 rounded-xl bg-sky-50 flex items-center justify-center shrink-0">
+                  <CheckCircle2 size={20} className="text-[#38BDF8]" />
+                </div>
 
-          <div className="relative z-10 flex flex-col justify-between gap-8 lg:flex-row lg:items-center">
-            <div className="max-w-2xl">
-              <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-sky-500/15 text-sky-400">
-                <Sparkles size={24} />
+                <p className="text-gray-700 font-medium leading-6 pt-2">
+                  {experience}
+                </p>
               </div>
+            ))}
+          </div>
+        </section>
 
-              <p className="text-xs font-bold uppercase tracking-[0.2em] text-sky-400">
-                Make it happen
+        <section className="mt-14">
+          <SectionTitle
+            icon={Sun}
+            title="Travel Essentials"
+            subtitle="A few things to consider before your journey."
+          />
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm">
+              <CalendarDays size={24} className="text-[#38BDF8] mb-4" />
+              <h3 className="font-bold text-gray-900 mb-2">Best Season</h3>
+              <p className="text-sm text-gray-500">{details.bestTime}</p>
+            </div>
+
+            <div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm">
+              <Mountain size={24} className="text-[#38BDF8] mb-4" />
+              <h3 className="font-bold text-gray-900 mb-2">Explore More</h3>
+              <p className="text-sm text-gray-500">
+                Discover local attractions, culture, food, and experiences.
+              </p>
+            </div>
+
+            <div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm">
+              <Wallet size={24} className="text-[#38BDF8] mb-4" />
+              <h3 className="font-bold text-gray-900 mb-2">Plan Your Budget</h3>
+              <p className="text-sm text-gray-500">
+                Create your trip and manage your total travel budget with WAYGO.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section className="mt-16 relative overflow-hidden rounded-3xl bg-[#030712] p-8 md:p-12">
+          <div className="absolute -top-20 -right-20 w-64 h-64 bg-[#38BDF8]/20 blur-3xl rounded-full" />
+
+          <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-8">
+            <div>
+              <p className="text-[#38BDF8] font-semibold text-sm mb-3">
+                YOUR NEXT ADVENTURE STARTS HERE
               </p>
 
-              <h2 className="mt-3 text-3xl font-black leading-tight sm:text-4xl">
-                Let's make {destination.name} your next adventure.
+              <h2 className="text-3xl md:text-4xl font-extrabold text-white mb-4">
+                Ready to explore {destination.name}?
               </h2>
 
-              <p className="mt-4 text-sm leading-7 text-slate-400">
-                Bring your friends together, plan your journey and create memories with WAYGO.
+              <p className="text-gray-400 max-w-xl leading-7">
+                Create your own trip, follow the suggested itinerary, invite
+                friends, and manage your travel budget in one place.
               </p>
             </div>
 
             <button
-              onClick={() => navigate("/trips")}
-              className="flex shrink-0 items-center justify-center gap-3 rounded-full bg-sky-500 px-8 py-4 text-sm font-bold text-white transition hover:-translate-y-1 hover:bg-sky-400"
+              onClick={handlePlanJourney}
+              className="shrink-0 flex items-center gap-3 px-7 py-4 rounded-full bg-[#38BDF8] text-white font-bold hover:bg-sky-500 transition"
             >
-              Explore Destinations
-              <ArrowRight size={18} />
+              Plan Your Journey
+              <ArrowRight size={19} />
             </button>
           </div>
-        </div>
-      </section>
-    </main>
+        </section>
+      </main>
+    </div>
   );
 }
 

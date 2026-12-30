@@ -69,45 +69,8 @@ function Hero() {
             adventure needs, all in one place.
           </p>
 
-          <form
-            onSubmit={handleSearch}
-            className="mt-6 flex max-w-[510px] items-center rounded-2xl border border-white/70 bg-white/85 p-2 shadow-[0_12px_40px_rgba(15,23,42,0.12)] backdrop-blur-md transition focus-within:border-[#38BDF8]"
-          >
-            <div className="flex min-w-0 flex-1 items-center gap-3 px-3">
-              <MapPin size={21} className="shrink-0 text-[#38BDF8]" />
+         
 
-              <input
-                type="text"
-                value={destination}
-                onChange={(e) => setDestination(e.target.value)}
-                placeholder="Where do you want to explore?"
-                className="w-full min-w-0 bg-transparent py-3 text-sm text-slate-800 outline-none placeholder:text-slate-400"
-              />
-            </div>
-
-            <button
-              type="submit"
-              aria-label="Search destinations"
-              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#38BDF8] text-white transition hover:bg-sky-500"
-            >
-              <Search size={21} />
-            </button>
-          </form>
-
-          <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
-            <span className="font-semibold text-slate-600">Popular:</span>
-
-            {["Goa", "Manali", "Kerala", "Ladakh"].map((place) => (
-              <button
-                key={place}
-                type="button"
-                onClick={() => setDestination(place)}
-                className="rounded-full border border-white/60 bg-white/65 px-3 py-1.5 font-medium text-slate-700 backdrop-blur-sm transition hover:bg-[#38BDF8]/15 hover:text-[#0284C7]"
-              >
-                {place}
-              </button>
-            ))}
-          </div>
 
           <div className="mt-6 flex flex-wrap items-center gap-5">
             <div className="flex -space-x-3">

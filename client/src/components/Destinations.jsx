@@ -1,4 +1,5 @@
-import { useState, useMemo } from "react";
+
+import { useState, useMemo, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   MapPin,
@@ -9,7 +10,26 @@ import {
   Landmark,
   Trees,
   SlidersHorizontal,
+  PlusCircle,
+  Users,
+  ArrowRight,
+  CalendarDays,
+  Wallet,
+  Eye,
+  Clock,
+  Plane,
 } from "lucide-react";
+
+import goaImage from "../assets/destinations/goa.jpeg";
+import gokarnaImage from "../assets/destinations/gokarnabeach.jpg";
+import hampiImage from "../assets/destinations/hampi.jpg";
+import jaipurImage from "../assets/destinations/jaipur.jpeg";
+import jodhpurImage from "../assets/destinations/jodhpurfort.jpg";
+import keralaImage from "../assets/destinations/kerala.jpeg";
+import manaliImage from "../assets/destinations/manali.jpeg";
+import munnarImage from "../assets/destinations/munnar.jpeg";
+import udaipurImage from "../assets/destinations/udaipur.jpeg";
+import wayanadImage from "../assets/destinations/wayanad.jpg";
 
 export const fallbackImage =
   "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=900&q=80";
@@ -22,8 +42,7 @@ export const destinations = [
     category: "Heritage",
     duration: "3 Days",
     price: "₹9,000",
-    image:
-      "https://images.unsplash.com/photo-1599661046827-dacff0c0f09a?auto=format&fit=crop&w=900&q=80",
+    image: jaipurImage,
   },
   {
     id: 2,
@@ -42,8 +61,7 @@ export const destinations = [
     category: "Beaches",
     duration: "4 Days",
     price: "₹12,000",
-    image:
-      "https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?auto=format&fit=crop&w=900&q=80",
+    image: goaImage,
   },
   {
     id: 4,
@@ -52,8 +70,7 @@ export const destinations = [
     category: "Nature",
     duration: "3 Days",
     price: "₹8,500",
-    image:
-      "https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=900&q=80",
+    image: keralaImage,
   },
   {
     id: 5,
@@ -62,8 +79,7 @@ export const destinations = [
     category: "Heritage",
     duration: "4 Days",
     price: "₹11,500",
-    image:
-      "https://images.unsplash.com/photo-1606293926075-69a00dbfde81?auto=format&fit=crop&w=900&q=80",
+    image: udaipurImage,
   },
   {
     id: 6,
@@ -72,8 +88,7 @@ export const destinations = [
     category: "Mountains",
     duration: "5 Days",
     price: "₹14,000",
-    image:
-      "https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?auto=format&fit=crop&w=900&q=80",
+    image: manaliImage,
   },
   {
     id: 7,
@@ -82,8 +97,7 @@ export const destinations = [
     category: "Nature",
     duration: "3 Days",
     price: "₹7,500",
-    image:
-      "https://images.unsplash.com/photo-1593693397690-362cb9666fc2?auto=format&fit=crop&w=900&q=80",
+    image: munnarImage,
   },
   {
     id: 8,
@@ -113,7 +127,7 @@ export const destinations = [
     duration: "5 Days",
     price: "₹22,000",
     image:
-      "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1507525428034-b723cf961d1e?auto=format&fit=crop&w=900&q=80",
   },
   {
     id: 11,
@@ -182,8 +196,7 @@ export const destinations = [
     category: "Heritage",
     duration: "3 Days",
     price: "₹10,500",
-    image:
-      "https://images.unsplash.com/photo-1477587458883-47145ed94245?auto=format&fit=crop&w=900&q=80",
+    image: jodhpurImage,
   },
   {
     id: 18,
@@ -192,8 +205,34 @@ export const destinations = [
     category: "Nature",
     duration: "3 Days",
     price: "₹8,500",
-    image:
-      "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=900&q=80",
+    image: wayanadImage,
+  },
+  {
+    id: 19,
+    name: "Gokarna",
+    state: "Karnataka",
+    category: "Beaches",
+    duration: "3 Days",
+    price: "₹8,000",
+    image: gokarnaImage,
+  },
+  {
+    id: 20,
+    name: "Hampi",
+    state: "Karnataka",
+    category: "Heritage",
+    duration: "3 Days",
+    price: "₹7,500",
+    image: hampiImage,
+  },
+  {
+    id: 21,
+    name: "Jodhpur",
+    state: "Rajasthan",
+    category: "Heritage",
+    duration: "3 Days",
+    price: "₹9,500",
+    image: jodhpurImage,
   },
 ];
 
@@ -205,6 +244,38 @@ const categories = [
   { name: "Nature", icon: Trees },
 ];
 
+const getCreatedTrips = () => {
+  try {
+    const savedTrips = JSON.parse(
+      localStorage.getItem("waygoCreatedTrips") || "[]"
+    );
+
+    return Array.isArray(savedTrips) ? savedTrips : [];
+  } catch {
+    return [];
+  }
+};
+
+const formatDate = (date) => {
+  if (!date) return "Date not selected";
+
+  const parsedDate = new Date(date);
+
+  if (Number.isNaN(parsedDate.getTime())) {
+    return "Date not selected";
+  }
+
+  return parsedDate.toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+};
+
+const formatBudget = (amount) => {
+  return Number(amount || 0).toLocaleString("en-IN");
+};
+
 function Destinations() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -215,12 +286,35 @@ function Destinations() {
 
   const [activeCategory, setActiveCategory] = useState("All");
   const [sortOrder, setSortOrder] = useState("default");
+  const [createdTrips, setCreatedTrips] = useState(getCreatedTrips);
+
+  useEffect(() => {
+    const updateTrips = () => {
+      setCreatedTrips(getCreatedTrips());
+    };
+
+    window.addEventListener("waygoDataChanged", updateTrips);
+    window.addEventListener("storage", updateTrips);
+
+    return () => {
+      window.removeEventListener("waygoDataChanged", updateTrips);
+      window.removeEventListener("storage", updateTrips);
+    };
+  }, []);
 
   const filteredDestinations = useMemo(() => {
     let result = destinations.filter((destination) => {
-      const searchMatch = `${destination.name} ${destination.state} ${destination.category}`
-        .toLowerCase()
-        .includes(search.toLowerCase().trim());
+      const searchText = (
+        destination.name +
+        " " +
+        destination.state +
+        " " +
+        destination.category
+      ).toLowerCase();
+
+      const searchMatch = searchText.includes(
+        search.toLowerCase().trim()
+      );
 
       const categoryMatch =
         activeCategory === "All" ||
@@ -230,19 +324,19 @@ function Destinations() {
     });
 
     if (sortOrder === "low") {
-      result = [...result].sort(
-        (a, b) =>
-          Number(a.price.replace(/[₹,]/g, "")) -
-          Number(b.price.replace(/[₹,]/g, ""))
-      );
+      result = [...result].sort((a, b) => {
+        const priceA = Number(a.price.replace(/[₹,]/g, ""));
+        const priceB = Number(b.price.replace(/[₹,]/g, ""));
+        return priceA - priceB;
+      });
     }
 
     if (sortOrder === "high") {
-      result = [...result].sort(
-        (a, b) =>
-          Number(b.price.replace(/[₹,]/g, "")) -
-          Number(a.price.replace(/[₹,]/g, ""))
-      );
+      result = [...result].sort((a, b) => {
+        const priceA = Number(a.price.replace(/[₹,]/g, ""));
+        const priceB = Number(b.price.replace(/[₹,]/g, ""));
+        return priceB - priceA;
+      });
     }
 
     return result;
@@ -256,12 +350,14 @@ function Destinations() {
   const handleSearch = (e) => {
     e.preventDefault();
 
-    navigate(
-      search.trim()
-        ? `/trips?destination=${encodeURIComponent(search.trim())}`
-        : "/trips",
-      { replace: true }
-    );
+    if (search.trim()) {
+      navigate(
+        "/trips?destination=" + encodeURIComponent(search.trim()),
+        { replace: true }
+      );
+    } else {
+      navigate("/trips", { replace: true });
+    }
   };
 
   const resetFilters = () => {
@@ -269,6 +365,24 @@ function Destinations() {
     setActiveCategory("All");
     setSortOrder("default");
     navigate("/trips", { replace: true });
+  };
+
+  const handleCreateTrip = () => {
+    let currentUser = null;
+
+    try {
+      currentUser = JSON.parse(
+        localStorage.getItem("waygoUser") || "null"
+      );
+    } catch {
+      currentUser = null;
+    }
+
+    navigate(currentUser ? "/create-trip" : "/login");
+  };
+
+  const handleFindTrips = () => {
+    navigate("/#group-trips-carousel");
   };
 
   return (
@@ -291,7 +405,7 @@ function Destinations() {
 
         <form
           onSubmit={handleSearch}
-          className="mx-auto mt-9 flex max-w-2xl items-center rounded-2xl border border-slate-200 bg-white p-2 shadow-sm focus-within:border-sky-400"
+          className="mx-auto mt-14 flex max-w-2xl items-center rounded-2xl border border-slate-200 bg-white p-2 shadow-sm focus-within:border-sky-400"
         >
           <Search className="ml-3 shrink-0 text-sky-500" size={21} />
 
@@ -337,15 +451,17 @@ function Destinations() {
             {categories.map((category) => {
               const Icon = category.icon;
 
+              const categoryButtonClass =
+                "flex items-center gap-2 rounded-full border px-4 py-2.5 text-xs font-semibold transition " +
+                (activeCategory === category.name
+                  ? "border-[#111827] bg-[#111827] text-white"
+                  : "border-slate-200 bg-white text-slate-600 hover:border-sky-400 hover:text-sky-600");
+
               return (
                 <button
                   key={category.name}
                   onClick={() => setActiveCategory(category.name)}
-                  className={`flex items-center gap-2 rounded-full border px-4 py-2.5 text-xs font-semibold transition ${
-                    activeCategory === category.name
-                      ? "border-[#111827] bg-[#111827] text-white"
-                      : "border-slate-200 bg-white text-slate-600 hover:border-sky-400 hover:text-sky-600"
-                  }`}
+                  className={categoryButtonClass}
                 >
                   {Icon && <Icon size={14} />}
                   {category.name}
@@ -432,7 +548,7 @@ function Destinations() {
 
                     <button
                       onClick={() =>
-                        navigate(`/destinations/${destination.id}`)
+                        navigate("/destinations/" + destination.id)
                       }
                       className="rounded-full bg-sky-50 px-4 py-2 text-xs font-bold text-sky-700 transition hover:bg-sky-100"
                     >
@@ -466,23 +582,221 @@ function Destinations() {
           </div>
         )}
 
-        <div className="mt-14 flex flex-col items-center justify-between gap-4 rounded-2xl border border-sky-100 bg-sky-50 p-6 text-center sm:flex-row sm:text-left">
-          <div>
-            <h3 className="text-lg font-extrabold text-[#111827]">
-              Ready for your next adventure?
-            </h3>
+        <div className="mt-16 overflow-hidden rounded-3xl border border-sky-100 bg-white shadow-sm">
+          <div className="grid gap-8 p-7 sm:p-10 lg:grid-cols-2 lg:items-center">
+            <div>
+              <span className="text-xs font-bold uppercase tracking-[3px] text-sky-600">
+                Your Journey Starts Here
+              </span>
 
-            <p className="mt-1 text-sm text-slate-500">
-              Plan your journey and enjoy unforgettable experiences with WAYGO.
-            </p>
+              <h3 className="mt-3 text-2xl font-extrabold leading-tight text-[#111827] sm:text-3xl">
+                Where do you want to go next?
+              </h3>
+
+              <p className="mt-3 max-w-lg text-sm leading-7 text-slate-500">
+                Create your own travel plan or discover trips created by other
+                travellers. Connect with people, explore new destinations and
+                make unforgettable memories with WAYGO.
+              </p>
+            </div>
+
+            <div className="flex flex-col gap-3 sm:flex-row lg:justify-end">
+              <button
+                onClick={handleCreateTrip}
+                className="flex items-center justify-center gap-2 rounded-full bg-[#111827] px-6 py-4 text-sm font-bold text-white transition hover:-translate-y-1 hover:bg-slate-800"
+              >
+                <PlusCircle size={18} />
+                Create a Trip
+                <ArrowRight size={17} />
+              </button>
+
+              <button
+                onClick={handleFindTrips}
+                className="flex items-center justify-center gap-2 rounded-full bg-[#38BDF8] px-6 py-4 text-sm font-bold text-[#071426] transition hover:-translate-y-1 hover:bg-sky-400"
+              >
+                <Users size={18} />
+                Find Trips to Join
+                <ArrowRight size={17} />
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-20 border-t border-slate-200 pt-16">
+          <div className="mb-7 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div>
+              <span className="text-xs font-bold uppercase tracking-[3px] text-sky-600">
+                Community Adventures
+              </span>
+
+              <h2 className="mt-2 text-2xl font-extrabold text-[#111827] sm:text-3xl">
+                Trips Created by Travellers
+              </h2>
+
+              <p className="mt-2 text-sm text-slate-500">
+                Discover trips planned by other travellers and explore
+                their itineraries.
+              </p>
+            </div>
+
+            <div className="flex items-center gap-2 self-start rounded-full bg-sky-50 px-4 py-2 text-xs font-bold text-sky-700 sm:self-auto">
+              <Plane size={15} />
+              {createdTrips.length}{" "}
+              {createdTrips.length === 1 ? "Trip" : "Trips"} Created
+            </div>
           </div>
 
-          <button
-            onClick={() => navigate("/login")}
-            className="rounded-full bg-[#111827] px-6 py-3 text-xs font-bold text-white transition hover:bg-slate-800"
-          >
-            Start Planning →
-          </button>
+          {createdTrips.length > 0 ? (
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {createdTrips
+                .slice()
+                .reverse()
+                .map((trip) => {
+                  const tripImage =
+                    trip.image ||
+                    trip.customDestination?.image ||
+                    fallbackImage;
+
+                  const joinedMembers = trip.joinedMembers || 1;
+                  const maxMembers = trip.maxMembers || 5;
+
+                  return (
+                    <article
+                      key={trip.id}
+                      className="group overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl"
+                    >
+                      <div className="relative h-52 overflow-hidden bg-slate-200">
+                        <img
+                          src={tripImage}
+                          alt={trip.title || trip.destination}
+                          loading="lazy"
+                          onError={(e) => {
+                            e.currentTarget.onerror = null;
+                            e.currentTarget.src = fallbackImage;
+                          }}
+                          className="h-full w-full object-cover transition duration-700 group-hover:scale-110"
+                        />
+
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
+
+                        <span className="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1.5 text-[10px] font-bold text-sky-700 backdrop-blur">
+                          Created Trip
+                        </span>
+
+                        <div className="absolute bottom-4 left-4 right-4">
+                          <p className="flex items-center gap-1.5 text-xs font-medium text-white/90">
+                            <MapPin size={13} />
+                            {trip.destination || "Destination not specified"}
+                          </p>
+
+                          <h3 className="mt-1 text-xl font-extrabold text-white">
+                            {trip.title || "Untitled Trip"}
+                          </h3>
+                        </div>
+                      </div>
+
+                      <div className="p-5">
+                        <div className="grid grid-cols-2 gap-3">
+                          <div className="rounded-xl bg-slate-50 p-3">
+                            <div className="flex items-center gap-2 text-slate-400">
+                              <CalendarDays size={15} />
+                              <span className="text-[10px] font-semibold">
+                                Start Date
+                              </span>
+                            </div>
+
+                            <p className="mt-2 text-xs font-bold text-slate-700">
+                              {formatDate(trip.startDate)}
+                            </p>
+                          </div>
+
+                          <div className="rounded-xl bg-slate-50 p-3">
+                            <div className="flex items-center gap-2 text-slate-400">
+                              <Clock size={15} />
+                              <span className="text-[10px] font-semibold">
+                                Duration
+                              </span>
+                            </div>
+
+                            <p className="mt-2 text-xs font-bold text-slate-700">
+                              {trip.duration
+                                ? trip.duration + " Days"
+                                : "Not specified"}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="mt-4 flex items-center justify-between gap-3">
+                          <div>
+                            <p className="text-[10px] font-medium text-slate-400">
+                              Budget per person
+                            </p>
+
+                            <p className="mt-1 flex items-center gap-1 text-lg font-extrabold text-[#111827]">
+                              <Wallet
+                                size={16}
+                                className="text-sky-500"
+                              />
+                              ₹{formatBudget(trip.budget)}
+                            </p>
+                          </div>
+
+                          <div className="text-right">
+                            <p className="text-[10px] font-medium text-slate-400">
+                              Travellers
+                            </p>
+
+                            <p className="mt-1 flex items-center justify-end gap-1 text-sm font-bold text-slate-700">
+                              <Users
+                                size={15}
+                                className="text-sky-500"
+                              />
+                              {joinedMembers}/{maxMembers}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="mt-4 border-t border-slate-100 pt-4">
+                          <button
+                            onClick={() =>
+                              navigate("/my-created-trips/" + trip.id)
+                            }
+                            className="flex w-full items-center justify-center gap-2 rounded-xl bg-sky-50 px-4 py-3 text-sm font-bold text-sky-700 transition hover:bg-sky-500 hover:text-white"
+                          >
+                            <Eye size={17} />
+                            View Trip Details
+                            <ArrowRight size={16} />
+                          </button>
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
+            </div>
+          ) : (
+            <div className="rounded-3xl border border-dashed border-sky-200 bg-white px-5 py-12 text-center">
+              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-sky-50 text-sky-500">
+                <Plane size={28} />
+              </div>
+
+              <h3 className="mt-5 text-lg font-extrabold text-[#111827]">
+                No trips created yet
+              </h3>
+
+              <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500">
+                Be the first to create an adventure! Plan your destination,
+                add your itinerary and invite other travellers.
+              </p>
+
+              <button
+                onClick={handleCreateTrip}
+                className="mt-6 inline-flex items-center gap-2 rounded-full bg-sky-500 px-6 py-3 text-sm font-bold text-white transition hover:bg-sky-600"
+              >
+                <PlusCircle size={17} />
+                Create Your First Trip
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </section>

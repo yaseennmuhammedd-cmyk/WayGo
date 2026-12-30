@@ -51,9 +51,8 @@ const plans = [
     description: "For users who organize larger group trips.",
     icon: Star,
     features: [
-      "Unlimited trip creation",
+      "5 trip creation",
       "Unlimited group members",
-      "Advanced expense tracking",
       "Detailed expense reports",
       "Manage group budgets",
       "Download expense reports",

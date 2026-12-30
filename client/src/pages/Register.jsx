@@ -1,5 +1,6 @@
+
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   Home,
   User,
@@ -12,16 +13,19 @@ import {
   MapPin,
   Users,
   Plane,
-  Sparkles,
   Compass,
 } from "lucide-react";
 
 import heroImage from "../assets/beautiful-girl-sitting-sunrise-viewpoint-ja-bo-village-mae-hong-son-province-thailand.jpg";
+import waygoIcon from "../assets/waygo-icon.svg";
 
 export default function Register() {
+  const navigate = useNavigate();
+
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const [formData, setFormData] = useState({
     name: "",
@@ -36,16 +40,19 @@ export default function Register() {
   const handleChange = (e) => {
     const { name, value } = e.target;
 
-    if (name === "password" || name === "confirmPassword") {
+    if (
+      name === "password" ||
+      name === "confirmPassword"
+    ) {
       if (!/^[a-zA-Z0-9]*$/.test(value) || value.length > 8) {
         return;
       }
     }
 
-    setFormData({
-      ...formData,
+    setFormData((prev) => ({
+      ...prev,
       [name]: value,
-    });
+    }));
 
     setError("");
   };
@@ -58,7 +65,7 @@ export default function Register() {
       return setError("Name must contain at least 3 characters.");
     }
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
       return setError("Please enter a valid email address.");
     }
 
@@ -80,17 +87,64 @@ export default function Register() {
       return setError("Passwords do not match.");
     }
 
-    const registrationData = {
-      name: formData.name.trim(),
-      email: formData.email.trim(),
-      dob: formData.dob,
-      gender: formData.gender,
-      address: formData.address.trim() || null,
-      password: formData.password,
-    };
+    setLoading(true);
 
-    console.log("Registration Data:", registrationData);
-    alert("Registration successful!");
+    try {
+      // Get existing registered users
+      const existingUsers = JSON.parse(
+        localStorage.getItem("waygoUsers") || "[]"
+      );
+
+      // Check duplicate email
+      const emailExists = existingUsers.some(
+        (user) =>
+          user.email?.toLowerCase() ===
+          formData.email.trim().toLowerCase()
+      );
+
+      if (emailExists) {
+        setLoading(false);
+        return setError(
+          "This email is already registered. Please login."
+        );
+      }
+
+      // Create new user
+      const newUser = {
+        id: Date.now(),
+        name: formData.name.trim(),
+        email: formData.email.trim().toLowerCase(),
+        dob: formData.dob,
+        gender: formData.gender,
+        address: formData.address.trim(),
+        password: formData.password,
+        image: "",
+        createdAt: new Date().toISOString(),
+      };
+
+      // Save registered user
+      const updatedUsers = [...existingUsers, newUser];
+
+      localStorage.setItem(
+        "waygoUsers",
+        JSON.stringify(updatedUsers)
+      );
+
+      setLoading(false);
+
+      alert("Registration successful! Please login.");
+
+      // Redirect to login
+      navigate("/login", {
+        state: {
+          email: newUser.email,
+        },
+      });
+    } catch (err) {
+      console.error("Registration error:", err);
+      setLoading(false);
+      setError("Unable to create account. Please try again.");
+    }
   };
 
   const inputClass =
@@ -101,7 +155,6 @@ export default function Register() {
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-slate-950">
-
       {/* Background */}
       <img
         src={heroImage}
@@ -114,30 +167,11 @@ export default function Register() {
       {/* Header */}
       <header className="relative z-20 mx-auto flex max-w-[1400px] items-center justify-between px-6 py-6 lg:px-12">
         <Link to="/" className="flex items-center gap-2">
-          <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
-            <rect width="36" height="36" rx="10" fill="#030712" />
-
-            <rect
-              x="0.75"
-              y="0.75"
-              width="34.5"
-              height="34.5"
-              rx="9.25"
-              stroke="#38BDF8"
-              strokeWidth="1.5"
-            />
-
-            <path
-              d="M8.5 14L13 24L18 15L23 24L27.5 12"
-              stroke="white"
-              strokeWidth="2.6"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-
-            <circle cx="8.5" cy="14" r="1.8" fill="#38BDF8" />
-            <circle cx="27.5" cy="12" r="3" fill="#38BDF8" />
-          </svg>
+          <img
+            src={waygoIcon}
+            alt="WAYGO Logo"
+            className="h-9 w-9 object-contain"
+          />
 
           <span className="text-2xl font-bold text-white">
             way<span className="text-sky-400">go</span>
@@ -155,7 +189,6 @@ export default function Register() {
 
       {/* Main */}
       <main className="relative z-10 mx-auto grid max-w-[1400px] items-center gap-12 px-6 pb-12 pt-5 lg:min-h-[calc(100vh-90px)] lg:grid-cols-[1fr_520px] lg:px-12">
-
         {/* Left Content */}
         <section className="hidden max-w-xl text-white lg:block">
           <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-sky-300/30 bg-sky-300/10 px-4 py-2 text-sm font-medium text-sky-200 backdrop-blur-md">
@@ -184,7 +217,10 @@ export default function Register() {
             </div>
 
             <div>
-              <p className="font-semibold text-white">Travel together</p>
+              <p className="font-semibold text-white">
+                Travel together
+              </p>
+
               <p className="text-sm text-white/55">
                 Discover. Connect. Explore.
               </p>
@@ -192,13 +228,11 @@ export default function Register() {
           </div>
         </section>
 
-        {/* Right Registration Form */}
+        {/* Registration Form */}
         <section className="mx-auto w-full max-w-[520px]">
           <div className="rounded-3xl border border-white/20 bg-slate-950/55 p-6 shadow-2xl shadow-black/30 backdrop-blur-2xl sm:p-9">
-
             <div className="mb-7">
               <div className="mb-3 flex items-center gap-2 text-xs font-bold tracking-[0.2em] text-sky-300">
-               
                 JOIN WAYGO
               </div>
 
@@ -212,7 +246,6 @@ export default function Register() {
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-4">
-
               {/* Name */}
               <div>
                 <label className="mb-1.5 block text-sm font-medium text-white/80">
@@ -322,7 +355,7 @@ export default function Register() {
               {/* Address */}
               <div>
                 <label className="mb-1.5 block text-sm font-medium text-white/80">
-                  Address <span className="text-white/40"></span>
+                  Address
                 </label>
 
                 <div className="relative">
@@ -371,7 +404,6 @@ export default function Register() {
                     )}
                   </button>
                 </div>
-
               </div>
 
               {/* Confirm Password */}
@@ -436,20 +468,21 @@ export default function Register() {
                 </span>
               </label>
 
-              {/* Error Message */}
+              {/* Error */}
               {error && (
                 <p className="rounded-lg border border-red-400/20 bg-red-500/10 px-3 py-2 text-sm text-red-300">
                   {error}
                 </p>
               )}
 
-              {/* Submit Button */}
+              {/* Submit */}
               <button
                 type="submit"
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#38BDF8] py-3.5 font-bold text-slate-950 shadow-lg shadow-sky-400/20 transition hover:-translate-y-0.5 hover:bg-sky-300"
+                disabled={loading}
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#38BDF8] py-3.5 font-bold text-slate-950 shadow-lg shadow-sky-400/20 transition hover:-translate-y-0.5 hover:bg-sky-300 disabled:cursor-not-allowed disabled:opacity-60"
               >
-                Create Account
-                <ArrowRight size={18} />
+                {loading ? "Creating Account..." : "Create Account"}
+                {!loading && <ArrowRight size={18} />}
               </button>
             </form>
 
